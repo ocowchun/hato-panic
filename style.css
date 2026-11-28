@@ -29,6 +29,7 @@ main { max-width: 1000px; margin: auto; padding: 34px 28px 24px; }
   font-weight: bold;
   letter-spacing: .14em;
   margin: 0 0 7px;
+  text-transform: uppercase;
 }
 .separator, .dot { color: #91735b; margin-inline: 4px; }
 h1 { font-size: clamp(46px, 8vw, 78px); letter-spacing: -.065em; line-height: .94; margin: 0; }
@@ -84,7 +85,10 @@ canvas.playing { cursor: crosshair; touch-action: none; }
 .card #damage { color: var(--red); margin-top: -9px; }
 .action { color: #fff4df; background: #913d2c; border: 1px solid #703121; padding: 10px 13px; }
 .action:hover { background: #743222; }
-.action span { margin-left: 5px; }
+.action.secondary { color: #703121; background: transparent; }
+.action.secondary:hover { background: #ebd7b5; }
+.postcard-actions { display: flex; justify-content: center; gap: 8px; }
+.postcard-actions .action { white-space: nowrap; }
 .reload-tray {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -148,10 +152,12 @@ footer {
   .hud strong { font-size: 16px; }
   .hud span { font-size: 9px; }
   .card { width: min(100%, 276px); }
+  #intro { padding-block: 6px; }
+  #intro .card p:not(.eyebrow) { margin-block: 7px 11px; }
   .ending { padding-block-start: 6px; }
   .ending .card { padding-block: 8px; }
   .ending .card p:not(.eyebrow) { margin-block: 5px 8px; }
   .ending .card #damage { margin-top: -4px; }
-  .ending .action { padding-block: 8px; }
+  .ending .action { padding: 8px 10px; font-size: 12px; }
   .reload-control { padding-inline: 6px; font-size: 11px; }
 }

@@ -4,8 +4,13 @@ const canvas = document.querySelector("#garden");
 const ctx = canvas.getContext("2d");
 const intro = document.querySelector("#intro");
 const ending = document.querySelector("#ending");
+const introLevel = document.querySelector("#intro-level");
+const introTitle = document.querySelector("#intro-title");
+const introInstructions = document.querySelector("#intro-instructions");
+const postcardLevel = document.querySelector("#postcard-level");
 const start = document.querySelector("#start");
 const retry = document.querySelector("#retry");
+const nextLevel = document.querySelector("#next-level");
 const sound = document.querySelector("#sound");
 const clock = document.querySelector("#time");
 const shooed = document.querySelector("#shooed");
@@ -19,17 +24,8 @@ const dragPellet = document.querySelector("#drag-pellet");
 
 const duration = 45;
 const ammoCapacity = 3;
-const arrivals = [
-  // Time, landing X and Y, approach side, and time spent walking.
-  [0.5, 109, 266, -1, 3.8], [3.1, 240, 190, 1, 3],
-  [7.4, 347, 235, 1, 3.6], [8.9, 172, 218, -1, 3],
-  [13.2, 180, 206, -1, 3.6], [14.6, 352, 235, 1, 3.3],
-  [19, 109, 266, -1, 3.8], [20.4, 321, 175, 1, 2.8],
-  [24.5, 193, 224, -1, 3], [26, 346, 235, 1, 3.6],
-  [30, 346, 235, 1, 3.2], [31.5, 109, 266, -1, 3.6],
-  [36, 109, 266, -1, 3.8], [36.5, 348, 235, 1, 3.6], [37, 211, 207, -1, 3.2],
-].map(([at, x, y, side, walkTime]) => ({ at, x, y, side, walkTime }));
-const targetPriority = ["warning", "walking", "hopping", "perching", "arriving", "satisfied"];
+const targetPriority = ["warning", "calling", "walking", "crouching", "dashing", "hopping", "perching", "arriving", "satisfied"];
+let levelIndex = 0;
 let round;
 let animation;
 let audio;
@@ -67,7 +63,7 @@ sound.addEventListener("click", async () => {
   sound.setAttribute("aria-pressed", String(soundOn));
 });
 
-function spawn({ x, y, side, walkTime }) {
+function spawn({ x, y, side, walkTime, kind, pair }) {
   const perchX = x + side * 32;
   return {
     x: perchX + side * 100,
@@ -80,12 +76,20 @@ function spawn({ x, y, side, walkTime }) {
     state: "arriving",
     age: 0,
     walkTime,
+    kind,
+    pair,
   };
 }
 
 function transition(bird, state) {
   bird.state = state;
   bird.age = 0;
+}
+
+function callPartner(caller) {
+  const partner = round.birds.find(bird => bird !== caller && bird.pair === caller.pair
+    && ["arriving", "perching", "hopping", "walking"].includes(bird.state));
+  if (partner) partner.walkTime = Math.min(partner.walkTime, partner.state === "walking" ? partner.age : 0);
 }
 
 function updateBird(bird, dt) {
@@ -106,12 +110,30 @@ function updateBird(bird, dt) {
       const t = Math.min(1, bird.age / .6);
       bird.x = bird.perchX + (bird.targetX - bird.perchX) * t;
       bird.y = 95 + (bird.targetY - 95) * t - Math.sin(t * Math.PI) * 12;
-      if (t === 1) transition(bird, "walking");
+      if (t === 1) transition(bird, bird.kind === "dash" ? "crouching" : "walking");
+      break;
+    }
+    case "crouching":
+      if (bird.age >= .55) {
+        bird.dashStart = bird.x;
+        transition(bird, "dashing");
+      }
+      break;
+    case "dashing": {
+      const progress = Math.min(1, bird.age / .48);
+      bird.x = bird.dashStart + bird.face * 98 * progress;
+      if (progress === 1) transition(bird, "walking");
       break;
     }
     case "walking":
       if (Math.floor(bird.age * 9) % 3 !== 2) bird.x += bird.face * dt * 12;
-      if (bird.age >= bird.walkTime) transition(bird, "warning");
+      if (bird.age >= bird.walkTime) transition(bird, bird.kind === "caller" ? "calling" : "warning");
+      break;
+    case "calling":
+      if (bird.age >= .65) {
+        callPartner(bird);
+        transition(bird, "warning");
+      }
       break;
     case "warning":
       if (bird.age >= 1.25) {
@@ -139,6 +161,7 @@ function updateBird(bird, dt) {
 
 function update(dt) {
   round.elapsed = Math.min(duration, round.elapsed + dt);
+  const { arrivals } = round.level;
   while (arrivals[round.next]?.at <= round.elapsed) {
     round.birds.push(spawn(arrivals[round.next++]));
   }
@@ -149,15 +172,11 @@ function update(dt) {
 }
 
 function draw() {
-  const elapsed = round?.elapsed ?? 0;
-  art.garden(ctx, elapsed, elapsed / duration);
-  if (!round) {
-    art.drawDecorations(ctx);
-    return;
-  }
+  const { elapsed, level: { location } } = round;
+  art.garden(ctx, location, elapsed, elapsed / duration);
   for (const mark of round.mess) art.splat(ctx, mark);
   for (const bird of [...round.birds].sort((a, b) => a.y - b.y)) art.pigeon(ctx, bird);
-  art.drawDecorations(ctx, round.broken);
+  art.drawDecorations(ctx, location, round.broken);
   for (const { x, y, age, hit } of round.shots) {
     if (age < .095) {
       const t = age / .095;
@@ -229,14 +248,15 @@ function finish() {
   canvas.classList.remove("playing");
   canvas.tabIndex = -1;
   const mess = round.mess.length;
-  document.querySelector("#verdict").textContent = round.broken.size ? "The garden needs mending."
-    : mess === 0 ? "A spotless afternoon."
-    : mess <= 4 ? "Presentable from the veranda." : "The tea was lovely.";
+  document.querySelector("#verdict").textContent = round.broken.size ? (round.level.damagedVerdict ?? "Repairs needed.")
+    : round.level.verdicts[mess === 0 ? 0 : mess <= 4 ? 1 : 2];
   document.querySelector("#summary").textContent =
     `${round.shooed} shooed · ${mess} ${mess === 1 ? "splat" : "splats"} · ${round.broken.size} broken`;
   const damage = document.querySelector("#damage");
   damage.hidden = round.broken.size === 0;
   damage.textContent = [...round.broken].join(" and ");
+  postcardLevel.textContent = `Postcard · ${round.level.name}`;
+  nextLevel.textContent = levelIndex === levels.length - 1 ? "Back to Veranda" : "Next level";
   ending.hidden = false;
   retry.focus();
 }
@@ -251,21 +271,39 @@ function frame(now) {
   else animation = requestAnimationFrame(frame);
 }
 
-function begin() {
+function resetRound(playing) {
   cancelAnimationFrame(animation);
   round = {
+    level: levels[levelIndex],
     elapsed: 0, next: 0, shooed: 0, birds: [], mess: [], shots: [], broken: new Set(), ammo: ammoCapacity,
-    playing: true, lastFrame: performance.now(),
+    playing, lastFrame: performance.now(),
   };
   clearReload();
   reloadStatus.textContent = "Drag to reload";
-  intro.hidden = true;
   ending.hidden = true;
+  showScores();
+  draw();
+}
+
+function openLevel(index, focus = false) {
+  levelIndex = index;
+  resetRound(false);
+  const { name, title, instructions } = round.level;
+  introLevel.textContent = `Level ${index + 1} of ${levels.length}`;
+  introTitle.textContent = title;
+  introInstructions.textContent = instructions;
+  canvas.setAttribute("aria-label", `${name}. Click or tap to shoo pigeons. Space takes a clear shot.`);
+  start.textContent = index === 0 ? "Start afternoon" : "Start level";
+  intro.hidden = false;
+  if (focus) start.focus();
+}
+
+function begin() {
+  resetRound(true);
+  intro.hidden = true;
   canvas.classList.add("playing");
   canvas.tabIndex = 0;
   canvas.focus({ preventScroll: true });
-  draw();
-  showScores();
   animation = requestAnimationFrame(frame);
 }
 
@@ -279,7 +317,7 @@ function clearAim(bird) {
   // Aim at the body, its exposed edges, or the head when the body is behind cover.
   return [[x, y - 9], [x - 8, y - 9], [x + 8, y - 9], [x + 9 * bird.face, y - 17]]
     .find(([aimX, aimY]) => aimX >= 0 && aimX < canvas.width && aimY >= 0 && aimY < canvas.height
-      && !art.decorationAt(aimX, aimY, round.broken));
+      && !art.decorationAt(round.level.location, aimX, aimY, round.broken));
 }
 
 function fire(x, y) {
@@ -292,7 +330,7 @@ function fire(x, y) {
   round.ammo--;
   showAmmo();
   reloadStatus.textContent = round.ammo === 0 ? "Empty · reload" : "Drag to reload";
-  const decoration = art.decorationAt(x, y, round.broken);
+  const decoration = art.decorationAt(round.level.location, x, y, round.broken);
   const target = decoration ? undefined : round.birds.filter(bird => targetable(bird)
     && Math.abs(x - bird.x) <= 20 && y >= bird.y - 33 && y <= bird.y + 5 && clearAim(bird))
     .sort((a, b) => b.y - a.y)[0];
@@ -395,4 +433,5 @@ document.addEventListener("keydown", event => {
 
 start.addEventListener("click", begin);
 retry.addEventListener("click", begin);
-draw();
+nextLevel.addEventListener("click", () => openLevel((levelIndex + 1) % levels.length, true));
+openLevel(0);

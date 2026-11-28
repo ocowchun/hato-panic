@@ -6,11 +6,12 @@ Open [index.html](index.html) directly in a browser and select **Start afternoon
 
 ## Approved design
 
+- Three locations in order. The **Veranda** introduces cover, **Shopping Street** adds a pigeon that crouches and dashes behind a planter, and **Hilltop Shrine** adds a calling pigeon that can bring forward its partner's tail lift. The latter two locations have their own breakable decorations.
 - A cozy, lived-in Japanese backyard seen from the veranda. The pixel-art scene includes tea, a crooked broom, terracotta pots, raked gravel, and a persimmon tree.
 - One 45-second afternoon. Pigeons land, check their surroundings, hop down, and strut. The tail lift warns that a splat is coming. Click or tap to startle an exposed pigeon with a cartoon BB. Space targets the most urgent pigeon with a clear shot.
 - Start with three pellets. Every shot spends one. Drag a pellet from the **Ammo box** into the **Reload slot** to load one while the timer runs. An outside drop leaves the count as it was. With the keyboard, activate the ammo box, then activate the reload slot. Escape cancels a pickup.
 - Staggered pairs and a three-bird sunset flock keep several pigeons active. The teapot and bonsai can shield pigeons. A shot on an intact decoration breaks it, and the broken artwork stays through the end of the round.
-- The postcard shows the shooed, splat, and broken counts and names any broken decorations. A clean round requires zero splats and zero breaks. **Play again** resets the garden. Sound starts off and can be enabled from the header.
+- The postcard shows the shooed, splat, and broken counts and names any broken decorations. A clean round requires zero splats and zero breaks. **Retry** resets the current level. **Next level** advances after any finish, and **Back to Veranda** returns from the final postcard. Sound starts off and carries between levels.
 
 ## Source files
 
@@ -18,8 +19,10 @@ Open [index.html](index.html) directly in a browser and select **Start afternoon
 | --- | --- |
 | [index.html](index.html) | Page, game canvas, score display, and start and end overlays |
 | [style.css](style.css) | Responsive layout, typography, buttons, and pixel scaling |
-| [garden.js](garden.js) | Canvas artwork, pigeon sprites, splats, and sunset tint |
-| [game.js](game.js) | Arrival schedule, pigeon behavior, controls, round state, scores, and synthesized sound |
+| [garden.js](garden.js) | Veranda artwork, shared scene rendering, pigeon sprites, and prop hit detection |
+| [locations.js](locations.js) | Shopping Street and Hilltop Shrine artwork and props |
+| [levels.js](levels.js) | Level order, arrival schedules, pigeon routes, and postcard copy |
+| [game.js](game.js) | Pigeon behavior, controls, round state, level navigation, scores, and sound |
 
 ## Verification
 
@@ -29,6 +32,7 @@ Open [index.html](index.html) directly in a browser and select **Start afternoon
 - A normal-speed Chromium run switched to the second pigeon at about 5 seconds, then shooed the first as it cleared the teapot. The postcard appeared after 45.3 seconds. Breaking the teapot with sound enabled produced a measurable Web Audio clink signal.
 - The scripted rounds used Playwright's clock and reported zero uncaught page errors. Chromium's initial localhost load logged a 404 for `/favicon.ico`. Mobile input used emulation and audio was measured in the browser.
 - Manual reload passed with mouse in Chromium at 1280 × 720 and WebKit at 393 px, and with browser-generated touch dragging in Chromium at 320 px. The playtest covered misses, valid drops, empty and full ammo, keyboard reload, timer progression during a drag, canceling a pending drag at sunset, and replay. A scripted desktop round shooed all 15 pigeons with 12 reloads, zero splats, and zero breaks.
+- The three-level sequence passed in Chromium at 1280 × 720 and mobile WebKit. Playwright advanced after a messy Veranda finish, verified all four new breakable props, and cleared 15 pigeons without a splat or break on each new level. It also verified the exposed crouch, dash behind cover, both call outcomes, sound preference, round resets, and the return to Veranda. Mobile intros, damaged postcards, and the reload tray fit at 393 px and 320 px.
 
 ## Rerun the browser playtest
 

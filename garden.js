@@ -188,21 +188,21 @@ const art = (() => {
     },
   ];
 
-  function decorationAt(x, y, broken) {
-    return decorations.find(({ name, intact }) => !broken.has(name) && intact.some(
+  function decorationAt(location, x, y, broken) {
+    return location.decorations.find(({ name, intact }) => !broken.has(name) && intact.some(
       ([left, top, width, height]) => x >= left && x < left + width && y >= top && y < top + height,
     ));
   }
 
-  function drawDecorations(ctx, broken) {
-    for (const decoration of decorations) {
-      const pixels = broken?.has(decoration.name) ? decoration.broken : decoration.intact;
+  function drawDecorations(ctx, location, broken) {
+    for (const decoration of location.decorations) {
+      const pixels = broken.has(decoration.name) ? decoration.broken : decoration.intact;
       for (const [x, y, width, height, color] of pixels) rect(ctx, color, x, y, width, height);
     }
   }
 
-  function garden(ctx, elapsed, progress) {
-    ctx.drawImage(backdrop, 0, 0);
+  function garden(ctx, location, elapsed, progress) {
+    ctx.drawImage(location.backdrop, 0, 0);
     const sunset = Math.max(0, (progress - 2 / 3) * 3);
     if (sunset) {
       rect(ctx, `rgba(138, 59, 53, ${sunset * .27})`, 0, 0, 480, 300);
@@ -216,18 +216,25 @@ const art = (() => {
   }
 
   function pigeon(ctx, bird) {
-    const { x, y, face, state, age } = bird;
+    const { x, y, face, state, age, kind } = bird;
     const air = state === "flying" || state === "arriving";
     const wingUp = air && Math.floor(age * 15) % 2 === 0;
-    const step = Math.floor(age * 9) % 2;
+    const step = Math.floor(age * (state === "dashing" ? 21 : 9)) % 2;
+    const feathers = kind === "dash" ? "#ba9b7b" : kind === "caller" ? "#a9a2b9" : "#91969f";
+    const neck = kind === "dash" ? "#a8644b" : kind === "caller" ? "#725b8e" : "#50746c";
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
     ctx.scale(face, 1);
+    if (state === "dashing") {
+      rect(ctx, "#ebd9ab", -27, -12, 12, 2);
+      rect(ctx, "#ebd9ab", -31, -7, 10, 1);
+    }
     if (!air) {
       rect(ctx, "#514e3b54", -11, 1, 24, 2);
       rect(ctx, "#ad715e", -5 + step * 2, -2, 2, 4);
       rect(ctx, "#ad715e", 4 - step * 2, -2, 2, 4);
     }
+    if (state === "crouching" || state === "dashing") ctx.scale(1, .8);
     if (state === "warning") {
       shape(ctx, "#4d5060", [[-7, -6], [-16, -23], [-10, -24], [-3, -12]]);
     } else {
@@ -235,7 +242,7 @@ const art = (() => {
     }
     const puff = state === "startled" ? 3 : 0;
     shape(ctx, "#404459", [[-12 - puff, -11], [-8, -16 - puff], [5, -16 - puff], [12 + puff, -11], [11 + puff, -5], [6, -2], [-7, -2], [-12 - puff, -6]]);
-    shape(ctx, "#91969f", [[-10 - puff, -10], [-6, -14 - puff], [6, -14 - puff], [10 + puff, -10], [9, -5], [4, -4], [-7, -4]]);
+    shape(ctx, feathers, [[-10 - puff, -10], [-6, -14 - puff], [6, -14 - puff], [10 + puff, -10], [9, -5], [4, -4], [-7, -4]]);
     if (air) {
       shape(ctx, "#b9b7bb", wingUp ? [[-6, -8], [-14, -25], [-8, -28], [1, -22], [6, -10]] : [[-8, -10], [5, -9], [1, 1], [-5, 7], [-10, 7]]);
       rect(ctx, "#67677a", -8, wingUp ? -22 : 1, 5, 2);
@@ -244,7 +251,7 @@ const art = (() => {
       rect(ctx, "#5a6074", -8, -8, 9, 2);
     }
     const headY = state === "warning" ? -18 : -21 - (state === "walking" ? step : 0);
-    rect(ctx, "#50746c", 4, headY + 6, 8, 7);
+    rect(ctx, neck, 4, headY + 6, 8, 7);
     rect(ctx, "#666b81", 5, headY + 1, 8, 8);
     rect(ctx, "#9292a4", 6, headY, 6, 2);
     rect(ctx, "#efd199", 10, headY + 3, 2, 2);
@@ -253,6 +260,12 @@ const art = (() => {
     if (state === "startled") {
       rect(ctx, "#fff0ba", 0, -35, 2, 6);
       rect(ctx, "#fff0ba", 0, -27, 2, 2);
+    }
+    if (state === "calling") {
+      rect(ctx, "#ffe6b7", 18, -24, 3, 2);
+      rect(ctx, "#ffe6b7", 19, -17, 4, 2);
+      rect(ctx, "#ffe6b7", 18, -10, 3, 2);
+      if (age > .25) rect(ctx, "#ffc775", 25, -17, 4, 2);
     }
     ctx.restore();
   }
@@ -265,5 +278,5 @@ const art = (() => {
     rect(ctx, "#fff4dc", x - 9, y + 4, 2, 1);
   }
 
-  return { garden, pigeon, splat, rect, decorationAt, drawDecorations };
+  return { veranda: { backdrop, decorations }, garden, pigeon, splat, rect, shape, decorationAt, drawDecorations };
 })();

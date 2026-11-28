@@ -7,6 +7,8 @@
   <title>Hato Panic! — A backyard arcade game</title>
   <link rel="stylesheet" href="style.css">
   <script src="garden.js" defer></script>
+  <script src="locations.js" defer></script>
+  <script src="levels.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body>
@@ -30,19 +32,22 @@
         <canvas id="garden" width="480" height="300" tabindex="-1" aria-label="Pixel art backyard. Click or tap pigeons to shoo them and avoid hitting the decorations. Press Space to shoo the most urgent pigeon with a clear shot.">A browser with Canvas support is required.</canvas>
         <div id="intro" class="overlay">
           <div class="card">
-            <p class="eyebrow">LATE AFTERNOON</p>
-            <h2>Tea on the veranda</h2>
-            <p>Shoo the pigeons before they splat. Keep the teapot and bonsai intact.</p>
-            <button id="start" class="action" type="button">Start afternoon <span aria-hidden="true">→</span></button>
+            <p id="intro-level" class="eyebrow">Level 1 of 3</p>
+            <h2 id="intro-title">Tea on the veranda</h2>
+            <p id="intro-instructions">Shoo the pigeons before they splat. Keep the teapot and bonsai intact.</p>
+            <button id="start" class="action" type="button">Start afternoon</button>
           </div>
         </div>
         <div id="ending" class="overlay ending" hidden>
           <div class="card">
-            <p class="eyebrow">A POSTCARD FROM THE GARDEN</p>
+            <p id="postcard-level" class="eyebrow"></p>
             <h2 id="verdict"></h2>
             <p id="summary"></p>
             <p id="damage" hidden></p>
-            <button id="retry" class="action" type="button">Play again <span aria-hidden="true">↻</span></button>
+            <div class="postcard-actions">
+              <button id="retry" class="action secondary" type="button">Retry</button>
+              <button id="next-level" class="action" type="button">Next level</button>
+            </div>
           </div>
         </div>
       </div>
@@ -57,7 +62,7 @@
         <span id="drag-pellet" class="pellet drag-pellet" aria-hidden="true" hidden></span>
       </div>
     </section>
-    <footer><span>Click or tap to shoo <span class="dot">·</span> Space for keyboard play</span><span>45 seconds till sunset</span></footer>
+    <footer><span>Click or tap to shoo <span class="dot">·</span> Space for keyboard play</span><span>45 seconds per level</span></footer>
   </main>
 </body>
 </html>
