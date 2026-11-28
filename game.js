@@ -1,0 +1,398 @@
+"use strict";
+
+const canvas = document.querySelector("#garden");
+const ctx = canvas.getContext("2d");
+const intro = document.querySelector("#intro");
+const ending = document.querySelector("#ending");
+const start = document.querySelector("#start");
+const retry = document.querySelector("#retry");
+const sound = document.querySelector("#sound");
+const clock = document.querySelector("#time");
+const shooed = document.querySelector("#shooed");
+const splats = document.querySelector("#splats");
+const brokenCount = document.querySelector("#broken");
+const ammoBox = document.querySelector("#ammo-box");
+const reloadSlot = document.querySelector("#reload-slot");
+const ammoCount = document.querySelector("#ammo-count");
+const reloadStatus = document.querySelector("#reload-status");
+const dragPellet = document.querySelector("#drag-pellet");
+
+const duration = 45;
+const ammoCapacity = 3;
+const arrivals = [
+  // Time, landing X and Y, approach side, and time spent walking.
+  [0.5, 109, 266, -1, 3.8], [3.1, 240, 190, 1, 3],
+  [7.4, 347, 235, 1, 3.6], [8.9, 172, 218, -1, 3],
+  [13.2, 180, 206, -1, 3.6], [14.6, 352, 235, 1, 3.3],
+  [19, 109, 266, -1, 3.8], [20.4, 321, 175, 1, 2.8],
+  [24.5, 193, 224, -1, 3], [26, 346, 235, 1, 3.6],
+  [30, 346, 235, 1, 3.2], [31.5, 109, 266, -1, 3.6],
+  [36, 109, 266, -1, 3.8], [36.5, 348, 235, 1, 3.6], [37, 211, 207, -1, 3.2],
+].map(([at, x, y, side, walkTime]) => ({ at, x, y, side, walkTime }));
+const targetPriority = ["warning", "walking", "hopping", "perching", "arriving", "satisfied"];
+let round;
+let animation;
+let audio;
+let soundOn = false;
+let reloadPointer = null;
+let keyboardPellet = false;
+
+function tone(from, to, length, volume, delay = 0, type = "triangle") {
+  if (!soundOn || audio?.state !== "running") return;
+  const at = audio.currentTime + delay;
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(from, at);
+  oscillator.frequency.exponentialRampToValueAtTime(to, at + length);
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(.001, at + length);
+  oscillator.connect(gain).connect(audio.destination);
+  oscillator.start(at);
+  oscillator.stop(at + length);
+}
+
+sound.addEventListener("click", async () => {
+  soundOn = !soundOn;
+  if (soundOn) {
+    try {
+      audio ??= new AudioContext();
+      await audio.resume();
+      tone(480, 710, .12, .04);
+    } catch {
+      soundOn = false;
+    }
+  }
+  sound.textContent = soundOn ? "Sound on" : "Sound off";
+  sound.setAttribute("aria-pressed", String(soundOn));
+});
+
+function spawn({ x, y, side, walkTime }) {
+  const perchX = x + side * 32;
+  return {
+    x: perchX + side * 100,
+    y: 40,
+    perchX,
+    targetX: x,
+    targetY: y,
+    side,
+    face: -side,
+    state: "arriving",
+    age: 0,
+    walkTime,
+  };
+}
+
+function transition(bird, state) {
+  bird.state = state;
+  bird.age = 0;
+}
+
+function updateBird(bird, dt) {
+  bird.age += dt;
+  switch (bird.state) {
+    case "arriving": {
+      const t = Math.min(1, bird.age / .85);
+      bird.x = bird.perchX + bird.side * 100 * (1 - t);
+      bird.y = 95 - 55 * (1 - t);
+      if (t === 1) transition(bird, "perching");
+      break;
+    }
+    case "perching":
+      bird.face = bird.age < .45 ? bird.side : -bird.side;
+      if (bird.age >= 1.05) transition(bird, "hopping");
+      break;
+    case "hopping": {
+      const t = Math.min(1, bird.age / .6);
+      bird.x = bird.perchX + (bird.targetX - bird.perchX) * t;
+      bird.y = 95 + (bird.targetY - 95) * t - Math.sin(t * Math.PI) * 12;
+      if (t === 1) transition(bird, "walking");
+      break;
+    }
+    case "walking":
+      if (Math.floor(bird.age * 9) % 3 !== 2) bird.x += bird.face * dt * 12;
+      if (bird.age >= bird.walkTime) transition(bird, "warning");
+      break;
+    case "warning":
+      if (bird.age >= 1.25) {
+        round.mess.push({ x: bird.x - bird.face * 11, y: bird.y + 2 });
+        tone(180, 72, .2, .07, 0, "sine");
+        transition(bird, "satisfied");
+      }
+      break;
+    case "satisfied":
+      if (bird.age > .65) transition(bird, "flying");
+      break;
+    case "startled":
+      if (bird.age > .29) {
+        transition(bird, "flying");
+        for (let beat = 0; beat < 4; beat++) tone(190 + beat * 25, 85, .065, .035, beat * .055);
+      }
+      break;
+    case "flying":
+      bird.x += bird.face * 104 * dt;
+      bird.y -= (64 + bird.age * 25) * dt;
+      if (bird.y < -15 || bird.x < -25 || bird.x > canvas.width + 25) bird.state = "gone";
+      break;
+  }
+}
+
+function update(dt) {
+  round.elapsed = Math.min(duration, round.elapsed + dt);
+  while (arrivals[round.next]?.at <= round.elapsed) {
+    round.birds.push(spawn(arrivals[round.next++]));
+  }
+  for (const bird of round.birds) updateBird(bird, dt);
+  round.birds = round.birds.filter(bird => bird.state !== "gone");
+  for (const shot of round.shots) shot.age += dt;
+  round.shots = round.shots.filter(shot => shot.age < .26);
+}
+
+function draw() {
+  const elapsed = round?.elapsed ?? 0;
+  art.garden(ctx, elapsed, elapsed / duration);
+  if (!round) {
+    art.drawDecorations(ctx);
+    return;
+  }
+  for (const mark of round.mess) art.splat(ctx, mark);
+  for (const bird of [...round.birds].sort((a, b) => a.y - b.y)) art.pigeon(ctx, bird);
+  art.drawDecorations(ctx, round.broken);
+  for (const { x, y, age, hit } of round.shots) {
+    if (age < .095) {
+      const t = age / .095;
+      art.rect(ctx, "#fff5cf", 240 + (x - 240) * t, 300 + (y - 300) * t, 2, 2);
+    } else {
+      const spread = 3 + Math.floor(age * 35);
+      for (const [dx, dy] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+        art.rect(ctx, hit ? "#fff0be" : "#d5bca3", x + dx * spread, y + dy * spread, 2, 2);
+      }
+    }
+  }
+}
+
+function showScores() {
+  const seconds = Math.ceil(duration - round.elapsed);
+  clock.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  shooed.textContent = round.shooed;
+  splats.textContent = round.mess.length;
+  brokenCount.textContent = round.broken.size;
+}
+
+function canLoadPellet() {
+  return round?.playing && round.ammo < ammoCapacity;
+}
+
+function showAmmo() {
+  const ammo = round.ammo;
+  ammoCount.textContent = `${ammo}/${ammoCapacity}`;
+  ammoCount.setAttribute("aria-label", `${ammo} of ${ammoCapacity} pellets`);
+  ammoBox.setAttribute("aria-disabled", String(!canLoadPellet()));
+  reloadSlot.setAttribute("aria-disabled", String(!keyboardPellet));
+  reloadSlot.classList.toggle("ready", keyboardPellet);
+}
+
+function clearReload() {
+  const pointer = reloadPointer;
+  reloadPointer = null;
+  keyboardPellet = false;
+  if (pointer !== null && ammoBox.hasPointerCapture(pointer)) ammoBox.releasePointerCapture(pointer);
+  dragPellet.hidden = true;
+  ammoBox.classList.remove("dragging");
+  reloadSlot.classList.remove("over");
+  showAmmo();
+}
+
+function loadPellet() {
+  if (!canLoadPellet()) return;
+  round.ammo++;
+  clearReload();
+  reloadStatus.textContent = "Pellet loaded";
+  tone(360, 560, .06, .035);
+}
+
+function overReloadSlot(event) {
+  const { left, top, right, bottom } = reloadSlot.getBoundingClientRect();
+  return event.clientX >= left && event.clientX < right && event.clientY >= top && event.clientY < bottom;
+}
+
+function movePellet(event) {
+  dragPellet.style.left = `${event.clientX}px`;
+  dragPellet.style.top = `${event.clientY}px`;
+  reloadSlot.classList.toggle("over", overReloadSlot(event));
+}
+
+function finish() {
+  round.playing = false;
+  clearReload();
+  reloadStatus.textContent = "Round over";
+  canvas.classList.remove("playing");
+  canvas.tabIndex = -1;
+  const mess = round.mess.length;
+  document.querySelector("#verdict").textContent = round.broken.size ? "The garden needs mending."
+    : mess === 0 ? "A spotless afternoon."
+    : mess <= 4 ? "Presentable from the veranda." : "The tea was lovely.";
+  document.querySelector("#summary").textContent =
+    `${round.shooed} shooed · ${mess} ${mess === 1 ? "splat" : "splats"} · ${round.broken.size} broken`;
+  const damage = document.querySelector("#damage");
+  damage.hidden = round.broken.size === 0;
+  damage.textContent = [...round.broken].join(" and ");
+  ending.hidden = false;
+  retry.focus();
+}
+
+function frame(now) {
+  const dt = Math.max(0, Math.min(.1, (now - round.lastFrame) / 1000));
+  round.lastFrame = now;
+  update(dt);
+  draw();
+  showScores();
+  if (round.elapsed >= duration) finish();
+  else animation = requestAnimationFrame(frame);
+}
+
+function begin() {
+  cancelAnimationFrame(animation);
+  round = {
+    elapsed: 0, next: 0, shooed: 0, birds: [], mess: [], shots: [], broken: new Set(), ammo: ammoCapacity,
+    playing: true, lastFrame: performance.now(),
+  };
+  clearReload();
+  reloadStatus.textContent = "Drag to reload";
+  intro.hidden = true;
+  ending.hidden = true;
+  canvas.classList.add("playing");
+  canvas.tabIndex = 0;
+  canvas.focus({ preventScroll: true });
+  draw();
+  showScores();
+  animation = requestAnimationFrame(frame);
+}
+
+function targetable(bird) {
+  return targetPriority.includes(bird.state);
+}
+
+function clearAim(bird) {
+  const x = Math.round(bird.x);
+  const y = Math.round(bird.y);
+  // Aim at the body, its exposed edges, or the head when the body is behind cover.
+  return [[x, y - 9], [x - 8, y - 9], [x + 8, y - 9], [x + 9 * bird.face, y - 17]]
+    .find(([aimX, aimY]) => aimX >= 0 && aimX < canvas.width && aimY >= 0 && aimY < canvas.height
+      && !art.decorationAt(aimX, aimY, round.broken));
+}
+
+function fire(x, y) {
+  if (reloadPointer !== null || keyboardPellet) return;
+  if (round.ammo === 0) {
+    reloadStatus.textContent = "Empty · reload";
+    tone(160, 112, .04, .035);
+    return;
+  }
+  round.ammo--;
+  showAmmo();
+  reloadStatus.textContent = round.ammo === 0 ? "Empty · reload" : "Drag to reload";
+  const decoration = art.decorationAt(x, y, round.broken);
+  const target = decoration ? undefined : round.birds.filter(bird => targetable(bird)
+    && Math.abs(x - bird.x) <= 20 && y >= bird.y - 33 && y <= bird.y + 5 && clearAim(bird))
+    .sort((a, b) => b.y - a.y)[0];
+  round.shots.push({ x, y, age: 0, hit: Boolean(target || decoration) });
+  if (decoration) {
+    round.broken.add(decoration.name);
+    tone(1050, 720, .12, .055, 0, "sine");
+    tone(1680, 1140, .095, .025, .025, "triangle");
+    draw();
+    showScores();
+    return;
+  }
+  tone(510, 130, .075, .055);
+  if (!target) return;
+  target.face = x > target.x ? -1 : 1;
+  transition(target, "startled");
+  round.shooed++;
+  showScores();
+}
+
+canvas.addEventListener("pointerdown", event => {
+  if (!round?.playing || !event.isPrimary || event.button !== 0) return;
+  const bounds = canvas.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
+  const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
+  fire(x, y);
+});
+
+ammoBox.addEventListener("pointerdown", event => {
+  if (!canLoadPellet() || reloadPointer !== null || !event.isPrimary || event.button !== 0) return;
+  event.preventDefault();
+  if (keyboardPellet) clearReload();
+  reloadPointer = event.pointerId;
+  ammoBox.setPointerCapture(event.pointerId);
+  ammoBox.classList.add("dragging");
+  dragPellet.hidden = false;
+  reloadStatus.textContent = "Drop in slot";
+  movePellet(event);
+});
+
+ammoBox.addEventListener("pointermove", event => {
+  if (event.pointerId === reloadPointer) movePellet(event);
+});
+
+ammoBox.addEventListener("pointerup", event => {
+  if (event.pointerId !== reloadPointer) return;
+  if (overReloadSlot(event) && canLoadPellet()) {
+    loadPellet();
+  } else {
+    clearReload();
+    reloadStatus.textContent = "Missed slot";
+  }
+});
+
+function cancelPointerReload(event) {
+  if (event.pointerId !== reloadPointer) return;
+  clearReload();
+  reloadStatus.textContent = "Drag to reload";
+}
+
+ammoBox.addEventListener("pointercancel", cancelPointerReload);
+ammoBox.addEventListener("lostpointercapture", cancelPointerReload);
+
+ammoBox.addEventListener("click", event => {
+  if (event.detail !== 0 || reloadPointer !== null || !canLoadPellet()) return;
+  keyboardPellet = true;
+  reloadStatus.textContent = "Place pellet";
+  showAmmo();
+  reloadSlot.focus();
+});
+
+reloadSlot.addEventListener("click", () => {
+  if (!keyboardPellet || !canLoadPellet()) return;
+  loadPellet();
+  canvas.focus({ preventScroll: true });
+});
+
+reloadSlot.addEventListener("blur", () => {
+  if (!keyboardPellet) return;
+  clearReload();
+  reloadStatus.textContent = "Drag to reload";
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && (keyboardPellet || reloadPointer !== null)) {
+    const returnFocus = keyboardPellet;
+    clearReload();
+    if (returnFocus) ammoBox.focus();
+    reloadStatus.textContent = "Drag to reload";
+  }
+  if (!round?.playing || event.code !== "Space" || event.target.closest("button")) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  const birds = round.birds.filter(targetable).sort((a, b) =>
+    targetPriority.indexOf(a.state) - targetPriority.indexOf(b.state)
+      || (a.state === "walking" ? (a.walkTime - a.age) - (b.walkTime - b.age) : b.age - a.age));
+  const aim = birds.map(clearAim).find(Boolean);
+  if (aim) fire(...aim);
+});
+
+start.addEventListener("click", begin);
+retry.addEventListener("click", begin);
+draw();

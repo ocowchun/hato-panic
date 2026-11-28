@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5eddd">
+  <title>Hato Panic! — A backyard arcade game</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="garden.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div>
+        <p class="eyebrow"><span lang="ja">鳩パニック</span> <span class="separator">/</span> BACKYARD ARCADE</p>
+        <h1>Hato Panic<span>!</span></h1>
+        <p class="subtitle">A quiet afternoon. A few very rude pigeons.</p>
+      </div>
+      <button id="sound" class="sound" type="button" aria-pressed="false">Sound off</button>
+    </header>
+    <section class="cabinet" aria-label="Hato Panic game">
+      <div class="hud">
+        <div><span>TIME</span><strong id="time">0:45</strong></div>
+        <div><span>SHOOED</span><strong id="shooed">0</strong></div>
+        <div><span>SPLATS</span><strong id="splats">0</strong></div>
+        <div><span>BROKEN</span><strong id="broken">0</strong></div>
+      </div>
+      <div class="screen">
+        <canvas id="garden" width="480" height="300" tabindex="-1" aria-label="Pixel art backyard. Click or tap pigeons to shoo them and avoid hitting the decorations. Press Space to shoo the most urgent pigeon with a clear shot.">A browser with Canvas support is required.</canvas>
+        <div id="intro" class="overlay">
+          <div class="card">
+            <p class="eyebrow">LATE AFTERNOON</p>
+            <h2>Tea on the veranda</h2>
+            <p>Shoo the pigeons before they splat. Keep the teapot and bonsai intact.</p>
+            <button id="start" class="action" type="button">Start afternoon <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div id="ending" class="overlay ending" hidden>
+          <div class="card">
+            <p class="eyebrow">A POSTCARD FROM THE GARDEN</p>
+            <h2 id="verdict"></h2>
+            <p id="summary"></p>
+            <p id="damage" hidden></p>
+            <button id="retry" class="action" type="button">Play again <span aria-hidden="true">↻</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="reload-tray">
+        <button id="ammo-box" class="reload-control" type="button" aria-label="Ammo box, pick up a pellet" aria-disabled="true">
+          <span class="pellet" aria-hidden="true"></span> Ammo box
+        </button>
+        <span class="reload-status" id="reload-status" role="status">Drag to reload</span>
+        <button id="reload-slot" class="reload-control" type="button" aria-label="Reload slot, place pellet" aria-describedby="ammo-count" aria-disabled="true">
+          Reload slot <span id="ammo-count" aria-label="3 of 3 pellets">3/3</span>
+        </button>
+        <span id="drag-pellet" class="pellet drag-pellet" aria-hidden="true" hidden></span>
+      </div>
+    </section>
+    <footer><span>Click or tap to shoo <span class="dot">·</span> Space for keyboard play</span><span>45 seconds till sunset</span></footer>
+  </main>
+</body>
+</html>
