@@ -24,6 +24,7 @@ const dragPellet = document.querySelector("#drag-pellet");
 
 const duration = 45;
 const ammoCapacity = 3;
+const damageList = new Intl.ListFormat("en");
 const targetPriority = ["warning", "calling", "walking", "crouching", "dashing", "hopping", "perching", "arriving", "satisfied"];
 let levelIndex = 0;
 let round;
@@ -254,7 +255,10 @@ function finish() {
     `${round.shooed} shooed · ${mess} ${mess === 1 ? "splat" : "splats"} · ${round.broken.size} broken`;
   const damage = document.querySelector("#damage");
   damage.hidden = round.broken.size === 0;
-  damage.textContent = [...round.broken].join(" and ");
+  const damageCounts = new Map();
+  for (const { name } of round.broken) damageCounts.set(name, (damageCounts.get(name) ?? 0) + 1);
+  damage.textContent = damageList.format([...damageCounts].map(([name, count]) =>
+    count === 1 ? name : `${count} ${name.toLowerCase()}s`));
   postcardLevel.textContent = `Postcard · ${round.level.name}`;
   nextLevel.textContent = levelIndex === levels.length - 1 ? "Back to Veranda" : "Next level";
   ending.hidden = false;
@@ -336,7 +340,7 @@ function fire(x, y) {
     .sort((a, b) => b.y - a.y)[0];
   round.shots.push({ x, y, age: 0, hit: Boolean(target || decoration) });
   if (decoration) {
-    round.broken.add(decoration.name);
+    round.broken.add(decoration);
     tone(1050, 720, .12, .055, 0, "sine");
     tone(1680, 1140, .095, .025, .025, "triangle");
     draw();

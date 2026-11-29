@@ -189,21 +189,22 @@ const art = (() => {
   ];
 
   function decorationAt(location, x, y, broken) {
-    return location.decorations.find(({ name, intact }) => !broken.has(name) && intact.some(
+    return location.decorations.find(decoration => !broken.has(decoration) && decoration.intact.some(
       ([left, top, width, height]) => x >= left && x < left + width && y >= top && y < top + height,
     ));
   }
 
   function drawDecorations(ctx, location, broken) {
     for (const decoration of location.decorations) {
-      const pixels = broken.has(decoration.name) ? decoration.broken : decoration.intact;
+      const pixels = broken.has(decoration) ? decoration.broken : decoration.intact;
       for (const [x, y, width, height, color] of pixels) rect(ctx, color, x, y, width, height);
     }
   }
 
   function garden(ctx, location, elapsed, progress) {
     ctx.drawImage(location.backdrop, 0, 0);
-    const sunset = Math.max(0, (progress - 2 / 3) * 3);
+    location.animateBackdrop?.(ctx, elapsed);
+    const sunset = location.daylight ? 0 : Math.max(0, (progress - 2 / 3) * 3);
     if (sunset) {
       rect(ctx, `rgba(138, 59, 53, ${sunset * .27})`, 0, 0, 480, 300);
       rect(ctx, `rgba(247, 149, 76, ${sunset * .12})`, 0, 0, 480, 97);

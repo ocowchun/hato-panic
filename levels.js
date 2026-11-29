@@ -21,7 +21,7 @@ const levels = [
   {
     name: "Shopping Street",
     title: "Shopping Street",
-    instructions: "A crouch means a dash is coming. Protect the tanuki and planter.",
+    instructions: "A crouch means a dash is coming. Watch the shop props and bottles.",
     location: locations.market,
     verdicts: ["A spotless street.", "The shops can stay open.", "Time to sweep the street."],
     arrivals: [

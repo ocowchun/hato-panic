@@ -7,6 +7,7 @@ Open [index.html](index.html) directly in a browser and select **Start afternoon
 ## Approved design
 
 - Three locations in order. The **Veranda** introduces cover, **Shopping Street** adds a pigeon that crouches and dashes behind a planter, and **Hilltop Shrine** adds a calling pigeon that can bring forward its partner's tail lift. The latter two locations have their own breakable decorations.
+- Shopping Street stays in daylight throughout the round. The named storefronts have tiled eaves, lattice windows, and noren that move in the breeze. Two drain grates and a utility pole line the street. Its three beer bottles break separately and appear as a group on the postcard.
 - A cozy, lived-in Japanese backyard seen from the veranda. The pixel-art scene includes tea, a crooked broom, terracotta pots, raked gravel, and a persimmon tree.
 - One 45-second afternoon. Pigeons land, check their surroundings, hop down, and strut. The tail lift warns that a splat is coming. Click or tap to startle an exposed pigeon with a cartoon BB. Space targets the most urgent pigeon with a clear shot.
 - Start with three pellets. Every shot spends one. Drag a pellet from the **Ammo box** into the **Reload slot** to load one while the timer runs. An outside drop leaves the count as it was. With the keyboard, activate the ammo box, then activate the reload slot. Escape cancels a pickup.
@@ -33,6 +34,8 @@ Open [index.html](index.html) directly in a browser and select **Start afternoon
 - The scripted rounds used Playwright's clock and reported zero uncaught page errors. Chromium's initial localhost load logged a 404 for `/favicon.ico`. Mobile input used emulation and audio was measured in the browser.
 - Manual reload passed with mouse in Chromium at 1280 × 720 and WebKit at 393 px, and with browser-generated touch dragging in Chromium at 320 px. The playtest covered misses, valid drops, empty and full ammo, keyboard reload, timer progression during a drag, canceling a pending drag at sunset, and replay. A scripted desktop round shooed all 15 pigeons with 12 reloads, zero splats, and zero breaks.
 - The three-level sequence passed in Chromium at 1280 × 720 and mobile WebKit. Playwright advanced after a messy Veranda finish, verified all four new breakable props, and cleared 15 pigeons without a splat or break on each new level. It also verified the exposed crouch, dash behind cover, both call outcomes, sound preference, round resets, and the return to Veranda. Mobile intros, damaged postcards, and the reload tray fit at 393 px and 320 px.
+- Playwright confirmed that Shopping Street's sky and paving kept their daylight colors through the postcard. Both breakable props and the dash route still worked, and the Veranda and shrine retained their sunset tint.
+- Chromium and mobile WebKit verified the moving noren hems, all three individual bottle hits, and the five-prop postcard. At 320 px the full damage list fit inside the scene, and Retry restored intact bottles.
 
 ## Rerun the browser playtest
 

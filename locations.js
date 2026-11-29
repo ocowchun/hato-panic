@@ -2,6 +2,11 @@
 
 const locations = (() => {
   const { rect, shape } = art;
+  const shops = [
+    { x: 0, width: 150, roof: 42, wall: "#e6ddc4", wood: "#624d3e", cloth: "#37666f", sign: "青葉茶舗", door: 87 },
+    { x: 150, width: 178, roof: 33, wall: "#f2e7ce", wood: "#654737", cloth: "#963f42", sign: "小春堂", door: 61 },
+    { x: 328, width: 152, roof: 46, wall: "#dfe0cc", wood: "#514e40", cloth: "#507258", sign: "みどり青果", door: 15 },
+  ];
 
   function backdrop(draw) {
     const canvas = document.createElement("canvas");
@@ -12,56 +17,122 @@ const locations = (() => {
   }
 
   function market(ctx) {
-    rect(ctx, "#f4caa0", 0, 0, 480, 300);
-    rect(ctx, "#edba8e", 0, 20, 480, 20);
-    const shops = [
-      { x: 0, width: 152, wall: "#dfbd87", wood: "#654942", stripe: "#b95f49" },
-      { x: 152, width: 176, wall: "#e0aa79", wood: "#714839", stripe: "#407f73" },
-      { x: 328, width: 152, wall: "#e6c295", wood: "#635350", stripe: "#bd7b41" },
-    ];
-    for (const { x, width, wall, wood, stripe } of shops) {
-      rect(ctx, wood, x, 42, width, 111);
-      rect(ctx, wall, x + 5, 47, width - 10, 102);
-      rect(ctx, "#f6db9e", x + 26, 52, width - 52, 15);
-      for (let signX = x + 33; signX < x + width - 30; signX += 11) {
-        rect(ctx, wood, signX, 56, 6, 2);
-        rect(ctx, wood, signX + 2, 58, 2, 4);
-      }
-      rect(ctx, "#594d4d", x + 12, 98, width - 24, 46);
-      rect(ctx, "#edbb78", x + 17, 104, width - 34, 29);
-      for (let pane = x + 18; pane < x + width - 14; pane += 23) {
-        rect(ctx, "#ba805a", pane, 104, 3, 29);
-        rect(ctx, "#ffda93", pane + 4, 106, 13, 3);
-      }
-      rect(ctx, "#53433d", x, 73, width, 4);
-      for (let i = 0; i < width; i += 16) {
-        const end = Math.min(i + 16, width);
-        const color = (i / 16) % 2 === 0 ? stripe : "#f5dfab";
-        shape(ctx, color, [[x + i, 77], [x + end, 77], [x + end, 95], [x + i, 95], [x + i + 2, 90]]);
-        rect(ctx, color, x + i, 95, end - i, 4);
-      }
-      rect(ctx, wood, x, 146, width, 7);
+    rect(ctx, "#94c9e4", 0, 0, 480, 153);
+    rect(ctx, "#add9ec", 0, 24, 480, 88);
+    for (const [x, y, width] of [[19, 22, 73], [189, 13, 83], [387, 27, 62]]) {
+      rect(ctx, "#edf7f5", x, y, width, 4);
+      rect(ctx, "#f9fcf3", x + 12, y - 4, width - 26, 5);
+      rect(ctx, "#d8eef2", x + 9, y + 4, width - 14, 2);
     }
-    rect(ctx, "#9b7b6d", 0, 153, 480, 147);
-    rect(ctx, "#c9a690", 0, 159, 480, 141);
-    for (let y = 170; y < 300; y += 22) {
-      rect(ctx, "#a78477", 0, y, 480, 2);
-      rect(ctx, "#dfbba0", 0, y + 2, 480, 1);
-      for (let x = (y % 4) * 14; x < 480; x += 54) rect(ctx, "#af8d80", x, y, 1, 22);
+
+    for (const { x, width, roof, wall, wood, sign, door } of shops) {
+      const sill = 143;
+      rect(ctx, wood, x, roof + 13, width, sill - roof);
+      rect(ctx, wall, x + 5, roof + 22, width - 10, sill - roof - 24);
+
+      shape(ctx, "#515e68", [[x + 9, roof], [x + width - 9, roof], [x + width + 2, roof + 17], [x - 2, roof + 17]]);
+      rect(ctx, "#76868d", x + 10, roof, width - 20, 3);
+      for (let row = 4; row < 17; row += 4) {
+        const inset = 9 - Math.floor(row / 2);
+        rect(ctx, "#606e78", x + inset, roof + row, width - 2 * inset, 1);
+        for (let tile = inset + (row % 8 ? 4 : 0); tile < width - inset - 2; tile += 11) {
+          rect(ctx, "#859295", x + tile, roof + row, 2, 3);
+        }
+      }
+      rect(ctx, "#353c43", x - 2, roof + 16, width + 4, 4);
+      rect(ctx, "#ab9b81", x + 5, roof + 20, width - 10, 2);
+
+      const windowX = door < 30 ? x + 80 : x + 13;
+      const windowWidth = door < 30 ? width - 91 : door - 22;
+      const windowY = roof + 48;
+      rect(ctx, wood, windowX, windowY, windowWidth, sill - windowY);
+      rect(ctx, "#d1dfd7", windowX + 3, windowY + 3, windowWidth - 6, sill - windowY - 7);
+      rect(ctx, "#eff0dd", windowX + 6, windowY + 4, windowWidth - 12, 4);
+      for (let bar = 8; bar < windowWidth - 3; bar += 7) {
+        rect(ctx, "#9e8261", windowX + bar, windowY + 3, 2, sill - windowY - 7);
+      }
+      for (let bar = windowY + 12; bar < sill - 5; bar += 10) rect(ctx, wood, windowX + 3, bar, windowWidth - 6, 2);
+
+      const entrance = x + door;
+      const rod = roof + 42;
+      rect(ctx, "#51453d", entrance, rod, 49, sill - rod);
+      rect(ctx, "#796652", entrance + 5, rod + 21, 39, sill - rod - 25);
+      rect(ctx, "#8d7659", entrance + 23, rod + 23, 3, sill - rod - 27);
+      rect(ctx, "#403832", entrance - 2, rod, 53, 2);
+
+      const center = x + Math.round(width / 2);
+      rect(ctx, "#524437", center - 25, roof + 24, 50, 16);
+      rect(ctx, "#f0e8cf", center - 23, roof + 26, 46, 12);
+      ctx.fillStyle = "#403832";
+      ctx.font = 'bold 10px "Hiragino Sans", "Yu Gothic", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(sign, center, roof + 32, 42);
+      rect(ctx, wood, x, sill, width, 10);
+      rect(ctx, "#baaa91", x + 4, sill, width - 8, 2);
+    }
+
+    rect(ctx, "#b1b9b7", 0, 153, 480, 147);
+    rect(ctx, "#d2d7cf", 0, 159, 480, 141);
+    rect(ctx, "#eff0e2", 0, 159, 480, 3);
+    for (let y = 173, row = 0; y < 300; y += 22, row++) {
+      rect(ctx, "#b2bdb8", 0, y, 480, 2);
+      rect(ctx, "#e1e3d9", 0, y + 2, 480, 1);
+      for (let x = (row % 2) * 27; x < 480; x += 54) rect(ctx, "#b9c3be", x, y + 2, 1, 20);
     }
     for (let i = 0; i < 420; i++) {
-      rect(ctx, i % 2 ? "#d5b098" : "#be9a85", (i * 133) % 480, 162 + (i * 79) % 138, i % 3 + 1, 1);
+      rect(ctx, i % 2 ? "#daded5" : "#c4cec6", (i * 133) % 480, 163 + (i * 79) % 137, i % 3 + 1, 1);
     }
-    for (const [x, y] of [[13, 170], [51, 175], [408, 169], [444, 179]]) {
-      rect(ctx, "#795743", x, y - 13, 29, 17);
-      rect(ctx, "#b28254", x + 1, y - 5, 27, 8);
+    for (const [x, y] of [[15, 165], [50, 170], [406, 169], [441, 176]]) {
+      rect(ctx, "#aeb9af", x, y + 1, 32, 5);
+      rect(ctx, "#795a40", x, y - 13, 29, 17);
+      rect(ctx, "#b48655", x + 1, y - 5, 27, 8);
       for (let i = 0; i < 6; i++) {
-        rect(ctx, "#d98039", x + 3 + i * 4, y - 12 - i % 2 * 2, 4, 4);
-        rect(ctx, "#efae52", x + 3 + i * 4, y - 12 - i % 2 * 2, 2, 1);
+        rect(ctx, "#e29335", x + 3 + i * 4, y - 12 - i % 2 * 2, 4, 4);
+        rect(ctx, "#ffbc57", x + 3 + i * 4, y - 12 - i % 2 * 2, 2, 1);
       }
     }
-    rect(ctx, "#9a786b", 83, 247, 45, 4);
-    rect(ctx, "#9a786b", 219, 232, 49, 4);
+    rect(ctx, "#aeb8af", 83, 247, 45, 4);
+    rect(ctx, "#aeb8af", 219, 232, 49, 4);
+
+    for (const [x, y] of [[49, 195], [309, 268]]) {
+      rect(ctx, "#a0aba6", x - 2, y - 1, 29, 9);
+      rect(ctx, "#505e60", x, y, 25, 6);
+      for (let slot = 3; slot < 23; slot += 3) rect(ctx, "#263b3e", x + slot, y + 2, 1, 3);
+      rect(ctx, "#88958e", x + 1, y + 1, 23, 1);
+    }
+
+    shape(ctx, "#4a5459", [[274, 4], [345, 17], [429, 24], [480, 16], [480, 17], [429, 25], [345, 18], [274, 5]]);
+    shape(ctx, "#5e666b", [[305, 0], [358, 10], [435, 17], [480, 11], [480, 12], [435, 18], [358, 11], [305, 1]]);
+    rect(ctx, "#aeb9ad", 424, 227, 28, 5);
+    rect(ctx, "#626a69", 429, 11, 8, 219);
+    rect(ctx, "#9ca09a", 430, 13, 2, 215);
+    rect(ctx, "#484f51", 420, 17, 27, 3);
+    rect(ctx, "#cdd5cc", 422, 14, 3, 4);
+    rect(ctx, "#cdd5cc", 442, 14, 3, 4);
+    rect(ctx, "#ded4af", 430, 124, 6, 12);
+    rect(ctx, "#756b55", 431, 128, 4, 1);
+    rect(ctx, "#756b55", 431, 131, 4, 1);
+    for (let y = 211; y < 227; y += 5) {
+      rect(ctx, y % 2 ? "#d2b65d" : "#3d4645", 429, y, 8, 5);
+    }
+  }
+
+  function marketCurtains(ctx, elapsed) {
+    for (const { x, door, roof, cloth } of shops) {
+      const top = roof + 44;
+      for (let panel = 0; panel < 3; panel++) {
+        const left = x + door + 2 + 15 * panel;
+        const gust = elapsed * 2.3 - x * .014 - panel * .7;
+        const drift = Math.round(Math.sin(gust) * 3);
+        const lift = Math.round((1 + Math.cos(gust)) * 1.5);
+        for (let row = 0; row < 20 + panel % 2 - lift; row++) {
+          const shift = Math.round(drift * (row / 20) ** 2);
+          rect(ctx, cloth, left + shift, top + row, 14, 1);
+          if (row > 1) rect(ctx, "#ffffff26", left + shift + 1, top + row, 2, 1);
+        }
+      }
+    }
   }
 
   function shrine(ctx) {
@@ -122,9 +193,27 @@ const locations = (() => {
     };
   }
 
+  function beerBottle(x, y, glass, highlight, label) {
+    return {
+      name: "Beer bottle",
+      intact: [
+        [x + 3, y - 22, 4, 7, glass], [x + 2, y - 23, 6, 2, "#bab7a8"],
+        [x + 1, y - 16, 8, 4, glass], [x, y - 13, 10, 12, glass],
+        [x + 1, y - 1, 8, 1, glass], [x + 1, y - 12, 2, 9, highlight],
+        [x, y - 10, 10, 5, label], [x + 6, y - 8, 2, 1, highlight],
+      ],
+      broken: [
+        [x, y - 3, 4, 2, glass], [x + 2, y - 4, 2, 1, highlight],
+        [x + 5, y - 2, 5, 2, glass], [x + 7, y - 3, 2, 1, label], [x + 11, y, 2, 1, highlight],
+      ],
+    };
+  }
+
   return {
     market: {
       backdrop: backdrop(market),
+      daylight: true,
+      animateBackdrop: marketCurtains,
       decorations: [
         {
           name: "Ceramic tanuki",
@@ -146,6 +235,9 @@ const locations = (() => {
           broken: [[221, 226, 12, 4, "#6d9e87"], [234, 224, 18, 8, "#3e635f"], [237, 225, 9, 3, "#a58365"],
             [258, 228, 10, 3, "#517c71"], [252, 223, 10, 5, "#506a47"]],
         },
+        beerBottle(412, 235, "#4e3c2b", "#986a43", "#d6c28e"),
+        beerBottle(436, 246, "#34563f", "#6b9362", "#d7d1a1"),
+        beerBottle(450, 237, "#654430", "#ae7950", "#e3c78e"),
       ],
     },
     shrine: {
