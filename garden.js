@@ -274,10 +274,14 @@ const art = (() => {
   }
 
   function pigeon(ctx, bird) {
-    const { x, y, face, state, age, kind } = bird;
+    const { x, y, state, age, kind, swagger } = bird;
+    const face = swagger?.direction ?? bird.face;
     const air = state === "flying" || state === "arriving";
     const wingUp = air && Math.floor(age * 15) % 2 === 0;
-    const step = Math.floor(age * (state === "dashing" ? 21 : 9)) % 2;
+    const running = state === "startled" && bird.runOff && age > .18;
+    const glance = swagger?.age >= .30;
+    const strideRate = state === "dashing" || running ? 21 : swagger ? 12 : 9;
+    const step = Math.floor((swagger?.age ?? age) * strideRate) % 2;
     const feathers = kind === "dash" ? "#ba9b7b" : kind === "caller" ? "#a9a2b9" : "#91969f";
     const neck = kind === "dash" ? "#a8644b" : kind === "caller" ? "#725b8e" : "#50746c";
     ctx.save();
@@ -291,6 +295,10 @@ const art = (() => {
       rect(ctx, "#514e3b54", -11, 1, 24, 2);
       rect(ctx, "#ad715e", -5 + step * 2, -2, 2, 4);
       rect(ctx, "#ad715e", 4 - step * 2, -2, 2, 4);
+      if (running) {
+        rect(ctx, "#e0c8a1", -17 - step * 3, -1, 5, 2);
+        rect(ctx, "#e0c8a1", -24 + step * 2, 2, 3, 1);
+      }
     }
     if (state === "crouching" || state === "dashing") ctx.scale(1, .8);
     if (state === "warning") {
@@ -311,12 +319,13 @@ const art = (() => {
     if (state === "startled") {
       startledFace(ctx, neck, bird.hitReaction, age);
     } else {
-      const headY = state === "warning" ? -18 : -21 - (state === "walking" ? step : 0);
+      const headY = state === "warning" ? -18 : -21 - (state === "walking" || (swagger && !glance) ? step : 0);
       rect(ctx, neck, 4, headY + 6, 8, 7);
       rect(ctx, "#666b81", 5, headY + 1, 8, 8);
       rect(ctx, "#9292a4", 6, headY, 6, 2);
-      rect(ctx, "#efd199", 10, headY + 3, 2, 2);
-      rect(ctx, "#282933", 11, headY + 3, 1, 1);
+      rect(ctx, "#efd199", glance ? 7 : 10, headY + 3, glance ? 4 : 2, 2);
+      rect(ctx, "#282933", glance ? 7 : 11, headY + 3, 1, 1);
+      if (glance) rect(ctx, "#404459", 7, headY + 1, 4, 1);
       rect(ctx, "#c48a67", 13, headY + 5, 3, 2);
     }
     if (state === "calling") {

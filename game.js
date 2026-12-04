@@ -28,6 +28,7 @@ const ammoCapacity = 3;
 const hitReactions = ["double-take", "dizzy", "pout"];
 const damageList = new Intl.ListFormat("en");
 const targetPriority = ["warning", "calling", "walking", "crouching", "dashing", "hopping", "perching", "arriving", "satisfied"];
+const swaggerStates = ["walking", "perching", "warning", "calling", "crouching", "satisfied"];
 let levelIndex = 0;
 let round;
 let animation;
@@ -129,7 +130,7 @@ function updateBird(bird, dt) {
       break;
     }
     case "walking":
-      if (Math.floor(bird.age * 9) % 3 !== 2) bird.x += bird.face * dt * 12;
+      if (!bird.swagger && Math.floor(bird.age * 9) % 3 !== 2) bird.x += bird.face * dt * 12;
       if (bird.age >= bird.walkTime) transition(bird, bird.kind === "caller" ? "calling" : "warning");
       break;
     case "calling":
@@ -148,17 +149,31 @@ function updateBird(bird, dt) {
     case "satisfied":
       if (bird.age > .65) transition(bird, "flying");
       break;
-    case "startled":
-      if (bird.age > .29) {
+    case "startled": {
+      const takeoff = bird.runOff ? .44 : .29;
+      if (bird.runOff) bird.x += bird.face * 88 * Math.max(0, Math.min(dt, bird.age - .18));
+      if (bird.age > takeoff) {
         transition(bird, "flying");
         for (let beat = 0; beat < 4; beat++) tone(190 + beat * 25, 85, .065, .035, beat * .055);
       }
       break;
+    }
     case "flying":
       bird.x += bird.face * 104 * dt;
       bird.y -= (64 + bird.age * 25) * dt;
       if (bird.y < -15 || bird.x < -25 || bird.x > canvas.width + 25) bird.state = "gone";
       break;
+  }
+  if (bird.swagger) {
+    const { age, direction } = bird.swagger;
+    if (!swaggerStates.includes(bird.state) || age + dt >= .52) {
+      bird.swagger = null;
+    } else {
+      bird.swagger.age += dt;
+      const stride = Math.max(0, Math.min(dt, .30 - age));
+      bird.x = Math.max(18, Math.min(canvas.width - 18, bird.x + direction * 52 * stride));
+      if (bird.state === "perching") bird.perchX = bird.x;
+    }
   }
 }
 
@@ -327,7 +342,8 @@ function clearAim(bird) {
   const x = Math.round(bird.x);
   const y = Math.round(bird.y);
   // Aim at the body, its exposed edges, or the head when the body is behind cover.
-  return [[x, y - 9], [x - 8, y - 9], [x + 8, y - 9], [x + 9 * bird.face, y - 17]]
+  const face = bird.swagger?.direction ?? bird.face;
+  return [[x, y - 9], [x - 8, y - 9], [x + 8, y - 9], [x + 9 * face, y - 17]]
     .find(([aimX, aimY]) => aimX >= 0 && aimX < canvas.width && aimY >= 0 && aimY < canvas.height
       && !art.decorationAt(round.level.location, aimX, aimY, round.broken));
 }
@@ -343,9 +359,8 @@ function fire(x, y) {
   showAmmo();
   showReloadHint();
   const decoration = art.decorationAt(round.level.location, x, y, round.broken);
-  const target = decoration ? undefined : round.birds.filter(bird => targetable(bird)
-    && Math.abs(x - bird.x) <= 20 && y >= bird.y - 33 && y <= bird.y + 5 && clearAim(bird))
-    .sort((a, b) => b.y - a.y)[0];
+  const candidates = decoration ? [] : round.birds.filter(bird => targetable(bird) && clearAim(bird));
+  const target = candidates.filter(bird => shotDistance(bird, x, y) === 0).sort((a, b) => b.y - a.y)[0];
   round.shots.push({ x, y, age: 0, hit: Boolean(target || decoration) });
   if (decoration) {
     round.broken.add(decoration);
@@ -356,12 +371,31 @@ function fire(x, y) {
     return;
   }
   tone(510, 130, .075, .055);
-  if (!target) return;
+  if (!target) {
+    let nearest;
+    let distance = 14;
+    for (const bird of candidates) {
+      if (bird.swagger || !swaggerStates.includes(bird.state)) continue;
+      const gap = shotDistance(bird, x, y);
+      if (gap < distance) {
+        nearest = bird;
+        distance = gap;
+      }
+    }
+    if (nearest) nearest.swagger = { age: 0, direction: x > nearest.x ? -1 : 1 };
+    return;
+  }
   target.face = x > target.x ? -1 : 1;
+  target.runOff = swaggerStates.includes(target.state) || target.state === "dashing";
+  target.swagger = null;
   target.hitReaction = hitReactions[Math.floor(Math.random() * hitReactions.length)];
   transition(target, "startled");
   round.shooed++;
   showScores();
+}
+
+function shotDistance(bird, x, y) {
+  return Math.hypot(Math.max(0, Math.abs(x - bird.x) - 20), Math.max(0, bird.y - 33 - y, y - bird.y - 5));
 }
 
 canvas.addEventListener("pointerdown", event => {
