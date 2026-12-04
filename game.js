@@ -24,6 +24,7 @@ const dragPellet = document.querySelector("#drag-pellet");
 
 const duration = 45;
 const ammoCapacity = 3;
+const hitReactions = ["double-take", "dizzy", "pout"];
 const damageList = new Intl.ListFormat("en");
 const targetPriority = ["warning", "calling", "walking", "crouching", "dashing", "hopping", "perching", "arriving", "satisfied"];
 let levelIndex = 0;
@@ -350,6 +351,7 @@ function fire(x, y) {
   tone(510, 130, .075, .055);
   if (!target) return;
   target.face = x > target.x ? -1 : 1;
+  target.hitReaction = hitReactions[Math.floor(Math.random() * hitReactions.length)];
   transition(target, "startled");
   round.shooed++;
   showScores();

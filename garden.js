@@ -216,6 +216,63 @@ const art = (() => {
     }
   }
 
+  function startledFace(ctx, neck, reaction, age) {
+    const shocked = reaction === "double-take" && age < .16;
+    const headY = shocked ? -25 : -22;
+    rect(ctx, neck, -3, -14, 13, 8);
+    rect(ctx, "#404459", -5, headY + 2, 18, 12);
+    rect(ctx, "#9292a4", -3, headY, 14, 3);
+    rect(ctx, "#666b81", -4, headY + 6, 16, 7);
+
+    if (reaction === "dizzy") {
+      for (const x of [-4, 5]) {
+        rect(ctx, "#fff5df", x, -21, 8, 8);
+        rect(ctx, "#594b73", x + 1, -20, 6, 1);
+        rect(ctx, "#594b73", x + 6, -19, 1, 5);
+        rect(ctx, "#594b73", x + 2, -15, 4, 1);
+        rect(ctx, "#594b73", x + 2, -18, 1, 3);
+        rect(ctx, "#594b73", x + 3, -18, 2, 1);
+      }
+      rect(ctx, "#d69a71", 3, -13, 5, 4);
+      rect(ctx, "#584039", 4, -12, 3, 2);
+      const bob = age < .14 ? 0 : 2;
+      rect(ctx, "#fff0ba", -7, -33 + bob, 5, 1);
+      rect(ctx, "#fff0ba", -5, -35 + bob, 1, 5);
+      rect(ctx, "#fff0ba", 12, -31 - bob, 5, 1);
+      rect(ctx, "#fff0ba", 14, -33 - bob, 1, 5);
+      return;
+    }
+
+    if (reaction === "pout") {
+      rect(ctx, "#9292a4", -7, -15, 9, 5);
+      rect(ctx, "#9292a4", 6, -15, 9, 5);
+      rect(ctx, "#de9292", -6, -14, 5, 3);
+      rect(ctx, "#de9292", 9, -14, 5, 3);
+      shape(ctx, "#282933", [[-4, -19], [2, -17], [2, -15], [-4, -17]]);
+      shape(ctx, "#282933", [[6, -17], [12, -19], [12, -17], [6, -15]]);
+      rect(ctx, "#d69a71", 2, -13, 5, 2);
+      rect(ctx, "#d69a71", 3, -11, 3, 2);
+      rect(ctx, "#fff5df", 16, age < .14 ? -23 : -26, 2, 2);
+      rect(ctx, "#fff5df", 19, age < .14 ? -25 : -28, 3, 1);
+      return;
+    }
+
+    rect(ctx, "#fff5df", -4, headY + 3, 7, shocked ? 8 : 5);
+    rect(ctx, "#fff5df", 5, headY + 2, 8, shocked ? 9 : 6);
+    rect(ctx, "#282933", -2, headY + (shocked ? 6 : 5), 2, 2);
+    rect(ctx, "#282933", shocked ? 9 : 6, headY + 4, 2, 2);
+    if (shocked) {
+      rect(ctx, "#d69a71", 2, headY + 9, 6, 5);
+      rect(ctx, "#584039", 3, headY + 10, 4, 3);
+      rect(ctx, "#fff0ba", 3, -38, 2, 6);
+      rect(ctx, "#fff0ba", 3, -30, 2, 2);
+    } else {
+      rect(ctx, "#404459", -5, headY + 2, 5, 2);
+      rect(ctx, "#404459", 0, headY + 3, 3, 2);
+      rect(ctx, "#d69a71", 2, headY + 9, 7, 2);
+    }
+  }
+
   function pigeon(ctx, bird) {
     const { x, y, face, state, age, kind } = bird;
     const air = state === "flying" || state === "arriving";
@@ -251,16 +308,16 @@ const art = (() => {
       rect(ctx, "#6b7184", -9, -11, 13, 3);
       rect(ctx, "#5a6074", -8, -8, 9, 2);
     }
-    const headY = state === "warning" ? -18 : -21 - (state === "walking" ? step : 0);
-    rect(ctx, neck, 4, headY + 6, 8, 7);
-    rect(ctx, "#666b81", 5, headY + 1, 8, 8);
-    rect(ctx, "#9292a4", 6, headY, 6, 2);
-    rect(ctx, "#efd199", 10, headY + 3, 2, 2);
-    rect(ctx, "#282933", 11, headY + 3, 1, 1);
-    rect(ctx, "#c48a67", 13, headY + 5, 3, 2);
     if (state === "startled") {
-      rect(ctx, "#fff0ba", 0, -35, 2, 6);
-      rect(ctx, "#fff0ba", 0, -27, 2, 2);
+      startledFace(ctx, neck, bird.hitReaction, age);
+    } else {
+      const headY = state === "warning" ? -18 : -21 - (state === "walking" ? step : 0);
+      rect(ctx, neck, 4, headY + 6, 8, 7);
+      rect(ctx, "#666b81", 5, headY + 1, 8, 8);
+      rect(ctx, "#9292a4", 6, headY, 6, 2);
+      rect(ctx, "#efd199", 10, headY + 3, 2, 2);
+      rect(ctx, "#282933", 11, headY + 3, 1, 1);
+      rect(ctx, "#c48a67", 13, headY + 5, 3, 2);
     }
     if (state === "calling") {
       rect(ctx, "#ffe6b7", 18, -24, 3, 2);
