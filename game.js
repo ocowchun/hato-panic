@@ -16,6 +16,7 @@ const clock = document.querySelector("#time");
 const shooed = document.querySelector("#shooed");
 const splats = document.querySelector("#splats");
 const brokenCount = document.querySelector("#broken");
+const reloadTray = document.querySelector(".reload-tray");
 const ammoBox = document.querySelector("#ammo-box");
 const reloadSlot = document.querySelector("#reload-slot");
 const ammoCount = document.querySelector("#ammo-count");
@@ -206,11 +207,17 @@ function canLoadPellet() {
 
 function showAmmo() {
   const ammo = round.ammo;
+  reloadTray.toggleAttribute("data-empty", round.playing && ammo === 0);
   ammoCount.textContent = `${ammo}/${ammoCapacity}`;
   ammoCount.setAttribute("aria-label", `${ammo} of ${ammoCapacity} pellets`);
   ammoBox.setAttribute("aria-disabled", String(!canLoadPellet()));
   reloadSlot.setAttribute("aria-disabled", String(!keyboardPellet));
   reloadSlot.classList.toggle("ready", keyboardPellet);
+}
+
+function showReloadHint() {
+  const hint = round.ammo === 0 ? "Out of ammo. Drag to reload." : "Drag to reload";
+  if (reloadStatus.textContent !== hint) reloadStatus.textContent = hint;
 }
 
 function clearReload() {
@@ -284,7 +291,7 @@ function resetRound(playing) {
     playing, lastFrame: performance.now(),
   };
   clearReload();
-  reloadStatus.textContent = "Drag to reload";
+  showReloadHint();
   ending.hidden = true;
   showScores();
   draw();
@@ -328,13 +335,13 @@ function clearAim(bird) {
 function fire(x, y) {
   if (reloadPointer !== null || keyboardPellet) return;
   if (round.ammo === 0) {
-    reloadStatus.textContent = "Empty · reload";
+    showReloadHint();
     tone(160, 112, .04, .035);
     return;
   }
   round.ammo--;
   showAmmo();
-  reloadStatus.textContent = round.ammo === 0 ? "Empty · reload" : "Drag to reload";
+  showReloadHint();
   const decoration = art.decorationAt(round.level.location, x, y, round.broken);
   const target = decoration ? undefined : round.birds.filter(bird => targetable(bird)
     && Math.abs(x - bird.x) <= 20 && y >= bird.y - 33 && y <= bird.y + 5 && clearAim(bird))
@@ -387,14 +394,14 @@ ammoBox.addEventListener("pointerup", event => {
     loadPellet();
   } else {
     clearReload();
-    reloadStatus.textContent = "Missed slot";
+    reloadStatus.textContent = round.ammo === 0 ? "Missed. Drag again." : "Missed slot";
   }
 });
 
 function cancelPointerReload(event) {
   if (event.pointerId !== reloadPointer) return;
   clearReload();
-  reloadStatus.textContent = "Drag to reload";
+  showReloadHint();
 }
 
 ammoBox.addEventListener("pointercancel", cancelPointerReload);
@@ -417,7 +424,7 @@ reloadSlot.addEventListener("click", () => {
 reloadSlot.addEventListener("blur", () => {
   if (!keyboardPellet) return;
   clearReload();
-  reloadStatus.textContent = "Drag to reload";
+  showReloadHint();
 });
 
 document.addEventListener("keydown", event => {
@@ -425,7 +432,7 @@ document.addEventListener("keydown", event => {
     const returnFocus = keyboardPellet;
     clearReload();
     if (returnFocus) ammoBox.focus();
-    reloadStatus.textContent = "Drag to reload";
+    showReloadHint();
   }
   if (!round?.playing || event.code !== "Space" || event.target.closest("button")) return;
   event.preventDefault();

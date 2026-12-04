@@ -118,6 +118,20 @@ canvas.playing { cursor: crosshair; touch-action: none; }
 #reload-slot.over { color: #282e25; background: #e4ca91; }
 #ammo-count { font-weight: bold; }
 .reload-status { text-align: center; }
+.reload-tray[data-empty] .reload-control {
+  border-color: #f0c879;
+  color: #fff2cf;
+}
+.reload-tray[data-empty] #ammo-box { background: #59462d; }
+.reload-tray[data-empty] #reload-slot.over { color: #282e25; }
+.reload-tray[data-empty] .reload-status {
+  justify-self: center;
+  padding: 3px 5px;
+  color: #362714;
+  background: #f0c879;
+  font-weight: bold;
+  line-height: 1.08;
+}
 .pellet {
   display: inline-block;
   flex: none;
