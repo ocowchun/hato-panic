@@ -1,6 +1,7 @@
 import { art } from "./art/garden.js";
 import { levels } from "./levels.js";
-import { keyboardAim, resolveShot, swaggerStates } from "./rules/shots.ts";
+import { advanceRound, roundDuration } from "./rules/round.ts";
+import { keyboardAim, resolveShot } from "./rules/shots.ts";
 
 const canvas = document.querySelector("#garden");
 const ctx = canvas.getContext("2d");
@@ -26,7 +27,6 @@ const ammoCount = document.querySelector("#ammo-count");
 const reloadStatus = document.querySelector("#reload-status");
 const dragPellet = document.querySelector("#drag-pellet");
 
-const duration = 45;
 const ammoCapacity = 3;
 const hitReactions = ["double-take", "dizzy", "pout"];
 const hitReactionRoll = new Uint32Array(1);
@@ -69,132 +69,9 @@ sound.addEventListener("click", async () => {
   sound.setAttribute("aria-pressed", String(soundOn));
 });
 
-function spawn({ x, y, side, walkTime, kind, pair }) {
-  const perchX = x + side * 32;
-  return {
-    x: perchX + side * 100,
-    y: 40,
-    perchX,
-    targetX: x,
-    targetY: y,
-    side,
-    face: -side,
-    state: "arriving",
-    age: 0,
-    walkTime,
-    kind,
-    pair,
-  };
-}
-
-function transition(bird, state) {
-  bird.state = state;
-  bird.age = 0;
-}
-
-function callPartner(caller) {
-  const partner = round.birds.find(bird => bird !== caller && bird.pair === caller.pair
-    && ["arriving", "perching", "hopping", "walking"].includes(bird.state));
-  if (partner) partner.walkTime = Math.min(partner.walkTime, partner.state === "walking" ? partner.age : 0);
-}
-
-function updateBird(bird, dt) {
-  bird.age += dt;
-  switch (bird.state) {
-    case "arriving": {
-      const t = Math.min(1, bird.age / .85);
-      bird.x = bird.perchX + bird.side * 100 * (1 - t);
-      bird.y = 95 - 55 * (1 - t);
-      if (t === 1) transition(bird, "perching");
-      break;
-    }
-    case "perching":
-      bird.face = bird.age < .45 ? bird.side : -bird.side;
-      if (bird.age >= 1.05) transition(bird, "hopping");
-      break;
-    case "hopping": {
-      const t = Math.min(1, bird.age / .6);
-      bird.x = bird.perchX + (bird.targetX - bird.perchX) * t;
-      bird.y = 95 + (bird.targetY - 95) * t - Math.sin(t * Math.PI) * 12;
-      if (t === 1) transition(bird, bird.kind === "dash" ? "crouching" : "walking");
-      break;
-    }
-    case "crouching":
-      if (bird.age >= .55) {
-        bird.dashStart = bird.x;
-        transition(bird, "dashing");
-      }
-      break;
-    case "dashing": {
-      const progress = Math.min(1, bird.age / .48);
-      bird.x = bird.dashStart + bird.face * 98 * progress;
-      if (progress === 1) transition(bird, "walking");
-      break;
-    }
-    case "walking":
-      if (!bird.swagger && Math.floor(bird.age * 9) % 3 !== 2) bird.x += bird.face * dt * 12;
-      if (bird.age >= bird.walkTime) transition(bird, bird.kind === "caller" ? "calling" : "warning");
-      break;
-    case "calling":
-      if (bird.age >= .65) {
-        callPartner(bird);
-        transition(bird, "warning");
-      }
-      break;
-    case "warning":
-      if (bird.age >= 1.25) {
-        round.mess.push({ x: bird.x - bird.face * 11, y: bird.y + 2 });
-        tone(180, 72, .2, .07, 0, "sine");
-        transition(bird, "satisfied");
-      }
-      break;
-    case "satisfied":
-      if (bird.age > .65) transition(bird, "flying");
-      break;
-    case "startled": {
-      const takeoff = bird.runOff ? .44 : .29;
-      if (bird.runOff) bird.x += bird.face * 88 * Math.max(0, Math.min(dt, bird.age - .18));
-      if (bird.age > takeoff) {
-        transition(bird, "flying");
-        for (let beat = 0; beat < 4; beat++) tone(190 + beat * 25, 85, .065, .035, beat * .055);
-      }
-      break;
-    }
-    case "flying":
-      bird.x += bird.face * 104 * dt;
-      bird.y -= (64 + bird.age * 25) * dt;
-      if (bird.y < -15 || bird.x < -25 || bird.x > canvas.width + 25) bird.state = "gone";
-      break;
-  }
-  if (bird.swagger) {
-    const { age, direction, dodge } = bird.swagger;
-    if (!swaggerStates.includes(bird.state) || age + dt >= .52) {
-      bird.swagger = null;
-    } else {
-      bird.swagger.age += dt;
-      const stride = Math.max(0, Math.min(dt, (dodge ? .16 : .30) - age));
-      const speed = dodge ? 136 : 52;
-      bird.x = Math.max(18, Math.min(canvas.width - 18, bird.x + direction * speed * stride));
-      if (bird.state === "perching") bird.perchX = bird.x;
-    }
-  }
-}
-
-function update(dt) {
-  round.elapsed = Math.min(duration, round.elapsed + dt);
-  const { arrivals } = round.level;
-  while (arrivals[round.next]?.at <= round.elapsed) {
-    round.birds.push(spawn(arrivals[round.next++]));
-  }
-  for (const bird of round.birds) updateBird(bird, dt);
-  round.birds = round.birds.filter(bird => bird.state !== "gone");
-  for (const shot of round.shots) shot.age += dt;
-  round.shots = round.shots.filter(shot => shot.age < .26);
-}
-
 function draw() {
   const { elapsed, level: { location } } = round;
-  art.garden(ctx, location, elapsed, elapsed / duration);
+  art.garden(ctx, location, elapsed, elapsed / roundDuration);
   for (const mark of round.mess) art.splat(ctx, mark);
   for (const bird of [...round.birds].sort((a, b) => a.y - b.y)) art.pigeon(ctx, bird);
   art.drawDecorations(ctx, location, round.broken);
@@ -212,7 +89,7 @@ function draw() {
 }
 
 function showScores() {
-  const seconds = Math.ceil(duration - round.elapsed);
+  const seconds = Math.ceil(roundDuration - round.elapsed);
   clock.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   shooed.textContent = round.shooed;
   splats.textContent = round.mess.length;
@@ -291,13 +168,21 @@ function finish() {
   retry.focus();
 }
 
+function playRoundCue(cue) {
+  if (cue === "splat") {
+    tone(180, 72, .2, .07, 0, "sine");
+  } else {
+    for (let beat = 0; beat < 4; beat++) tone(190 + beat * 25, 85, .065, .035, beat * .055);
+  }
+}
+
 function frame(now) {
-  const dt = Math.max(0, Math.min(.1, (now - round.lastFrame) / 1000));
+  const frameSeconds = (now - round.lastFrame) / 1000;
   round.lastFrame = now;
-  update(dt);
+  const done = advanceRound(round, frameSeconds, playfield.width, playRoundCue);
   draw();
   showScores();
-  if (round.elapsed >= duration) finish();
+  if (done) finish();
   else animation = requestAnimationFrame(frame);
 }
 

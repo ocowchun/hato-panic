@@ -13,7 +13,7 @@ Start with [HANDOVER.md](HANDOVER.md) for the current game, controls, and browse
 - [index.html](index.html) and [src/style.css](src/style.css) own the canvas, controls, overlays, and responsive layout. Keep buttons, focus, and live status in HTML.
 - [src/levels.js](src/levels.js) owns level order, arrival schedules, pigeon routes, and copy.
 - [src/art/](src/art/) owns the location artwork, props, and shared canvas drawing, including pigeon poses. Intact prop geometry also determines what absorbs a shot.
-- [src/game.js](src/game.js) owns the round loop, bird behavior, input, HUD, and sound. [src/rules/shots.ts](src/rules/shots.ts) owns shot resolution and keyboard targeting. Extract one gameplay responsibility at a time into `src/rules/` when it makes a change easier to test or reuse.
+- [src/game.js](src/game.js) schedules animation frames and handles input, rendering, HUD, and sound. [src/rules/round.ts](src/rules/round.ts) advances time, bird behavior, and temporary shot marks. [src/rules/shots.ts](src/rules/shots.ts) owns shot resolution and keyboard targeting. Extract one gameplay responsibility at a time into `src/rules/` when it makes a change easier to test or reuse.
 
 ### Keep responsibilities clear
 

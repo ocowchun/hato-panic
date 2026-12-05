@@ -70,6 +70,8 @@ This is a self-contained art change with an existing gameplay test. Draw a compa
 
 ## 4. Extend the structure when the game needs it
 
-Extract round stepping and bird timing from the browser when a change needs direct tests for warning windows, caller/partner behavior, or late arrivals. Pass elapsed time explicitly. Record the current behavior before changing timing, especially if replacing the current capped frame delta. Keep tests for a slow frame, the end of a round, and a caller whose partner has already started warning.
+**Round timing extracted.** The browser loop passes elapsed seconds to `advanceRound()`, which caps each step at 100 ms. The final frame still advances birds and shot marks by the full capped step while the clock stops at 45 seconds. The browser loop uses the result to show the postcard and plays sound cues from the rules. [Round rules](../src/rules/round.ts)
+
+The timing tests cover late arrivals during a slow frame, splats at sunset, and calls to walking partners or partners already warning. [Timing tests](../test/round-rules.test.js)
 
 Convert more modules to TypeScript as their boundaries become clear. Round state, pigeon behavior, and level data are good next candidates. Revisit Phaser when several features need reusable scene management, asset loading, or animation tooling. If that point comes, compare one Phaser scene with the Canvas version and reuse the shot tests to check that aiming and results agree. [TypeScript narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) · [Phaser animations](https://docs.phaser.io/phaser/concepts/animations)

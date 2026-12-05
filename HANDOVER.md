@@ -32,7 +32,8 @@ For proposed improvements to the game rules, testing, and sprite animation, see 
 | [src/art/garden.js](src/art/garden.js) | Veranda artwork, shared scene rendering, and pigeon sprites |
 | [src/art/locations.js](src/art/locations.js) | Shopping Street and Hilltop Shrine artwork and props |
 | [src/levels.js](src/levels.js) | Level order, arrival schedules, pigeon routes, and postcard copy |
-| [src/game.js](src/game.js) | Pigeon behavior, controls, round state, level navigation, scores, and sound |
+| [src/game.js](src/game.js) | Animation frames, rendering, controls, level navigation, scores, and sound |
+| [src/rules/round.ts](src/rules/round.ts) | Round and arrival timing, bird movement and transitions, splats, and shot mark lifetime |
 | [src/rules/shots.ts](src/rules/shots.ts) | Shot outcomes, ammo, cover, dodge rules, and keyboard aiming |
 | [src/art/sprites/dodge.js](src/art/sprites/dodge.js) | Frame selection and drawing for the ordinary walking pigeon's dodge |
 

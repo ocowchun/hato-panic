@@ -1,21 +1,7 @@
+import { swaggerStates, type Bird, type BirdState } from "./birds.ts";
+
 type Point = readonly [x: number, y: number];
 type Playfield = { width: number; height: number };
-type Direction = -1 | 1;
-type BirdState = "warning" | "calling" | "walking" | "crouching" | "dashing" | "hopping"
-  | "perching" | "arriving" | "satisfied" | "startled" | "flying" | "gone";
-
-type Bird = {
-  x: number;
-  y: number;
-  face: Direction;
-  state: BirdState;
-  age: number;
-  walkTime: number;
-  swagger?: { age: number; direction: Direction; dodge?: boolean } | null;
-  hasDodged?: boolean;
-  runOff?: boolean;
-};
-
 type Decoration = {
   intact: readonly (readonly [left: number, top: number, width: number, height: number, color?: string])[];
 };
@@ -36,7 +22,6 @@ const dodgeChance = .08;
 const targetPriority: readonly BirdState[] = [
   "warning", "calling", "walking", "crouching", "dashing", "hopping", "perching", "arriving", "satisfied",
 ];
-export const swaggerStates: readonly BirdState[] = ["walking", "perching", "warning", "calling", "crouching", "satisfied"];
 const dodgeStates: readonly BirdState[] = ["walking", "warning", "calling"];
 
 function decorationAt(round: ShotRound, [x, y]: Point): Decoration | undefined {
