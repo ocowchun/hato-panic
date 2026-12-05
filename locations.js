@@ -1,6 +1,6 @@
-"use strict";
+import { art } from "./garden.js";
 
-const locations = (() => {
+export const locations = (() => {
   const { rect, shape } = art;
   const shops = [
     { x: 0, width: 150, roof: 42, wall: "#e6ddc4", wood: "#624d3e", cloth: "#37666f", sign: "青葉茶舗", door: 87 },

@@ -1,4 +1,5 @@
-"use strict";
+import { art } from "./garden.js";
+import { levels } from "./levels.js";
 
 const canvas = document.querySelector("#garden");
 const ctx = canvas.getContext("2d");

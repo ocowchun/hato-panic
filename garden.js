@@ -1,6 +1,4 @@
-"use strict";
-
-const art = (() => {
+export const art = (() => {
   const backdrop = document.createElement("canvas");
   backdrop.width = 480;
   backdrop.height = 300;

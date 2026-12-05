@@ -1,6 +1,7 @@
-"use strict";
+import { art } from "./garden.js";
+import { locations } from "./locations.js";
 
-const levels = [
+export const levels = [
   {
     name: "Veranda",
     title: "Tea on the veranda",

@@ -2,7 +2,14 @@
 
 ## Start here
 
-Open [index.html](index.html) directly in a browser and select **Start afternoon**. The prototype uses HTML, CSS, and JavaScript with no dependencies or build step.
+Install the development tools and start the local server, then open the URL Vite prints and select **Start afternoon**.
+
+```sh
+npm ci
+npm run dev
+```
+
+The game uses Canvas, HTML, CSS, and JavaScript. Vite serves and builds it, and TypeScript is configured for new rules modules.
 
 For proposed improvements to the game rules, testing, and sprite animation, see the [engineering review and roadmap](docs/ENGINEERING-ROADMAP.md).
 
@@ -41,13 +48,23 @@ For proposed improvements to the game rules, testing, and sprite animation, see 
 
 ## Rerun the browser playtest
 
-Run the server from the repository root, then open the two Playwright CLI sessions. The CLI requires an HTTP URL for this playtest.
+From the repository root, start Vite on port 8765 for reproducible browser playtests.
 
 ```sh
-python3 -m http.server 8765 --bind 127.0.0.1
+npm run dev -- --host 127.0.0.1 --port 8765 --strictPort
 ```
 
 ```sh
 playwright-cli -s=hato-desktop open http://127.0.0.1:8765/ --browser=chromium
 playwright-cli -s=hato-mobile open http://127.0.0.1:8765/ --browser=webkit --device='iPhone 15'
 ```
+
+## Check and build
+
+```sh
+npm run typecheck
+npm run build
+npm run preview
+```
+
+Publish the contents of `dist/` as the static site. The build uses relative asset paths so the game can run at the site root or under a path such as `/hato-panic/`. Configure GitHub Pages to deploy the build artifact when switching the live site to this workflow.

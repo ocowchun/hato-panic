@@ -4,7 +4,7 @@
 
 **Reviewed at** · `d7815fc`
 
-Keep the current Canvas renderer and HTML controls. First make one gameplay rule testable without a browser, then pilot sprite sheets on one pigeon reaction. Each step below can ship on its own. Treat the steps as proposals, and use [HANDOVER.md](../HANDOVER.md) for the current playtest instructions.
+Keep the current Canvas renderer and HTML controls. Set up Vite and TypeScript checking first, extract shot resolution into a typed module, and then pilot a sprite sheet on one pigeon reaction. Each step below can ship on its own. Treat the steps as proposals, and use [HANDOVER.md](../HANDOVER.md) for the current playtest instructions.
 
 ## What to keep and where to improve
 
@@ -18,9 +18,17 @@ Keep the current Canvas renderer and HTML controls. First make one gameplay rule
 
 Source tour · [Round rules and browser controls](../game.js) · [Level definitions](../levels.js) · [Scene and prop art](../locations.js) · [Pigeon and cover rendering](../garden.js)
 
+## 0. Set up Vite and TypeScript checking
+
+Make the tooling change on its own. Keep the existing game code in JavaScript, using explicit module imports where needed for the build. Add the Vite dev server and production build, and run `tsc --noEmit` separately through `npm run typecheck`. Configure TypeScript to allow the existing JavaScript files so new rules modules can move to TypeScript one at a time. [Vite TypeScript support](https://vite.dev/guide/features.html#typescript) · [TypeScript `allowJs`](https://www.typescriptlang.org/tsconfig/allowJs.html)
+
+**Done when** the game plays the same on the dev server and from a served `dist/` build, including the reload controls and level progression. Update the handover to use `npm run dev` for local development. Verify the built site under the intended GitHub Pages base path before switching Pages to publish the build artifact. [Vite GitHub Pages deployment](https://vite.dev/guide/static-deploy.html#github-pages)
+
+**Verified locally** · Type checking and the production build passed. Playwright verified shooting, drag-to-reload, the postcard, and the move to Shopping Street on the dev server and on the built site served under `/hato-panic/`. GitHub Pages still needs to be switched to publish the build artifact when deploying this change.
+
 ## 1. Extract and test shot resolution
 
-Start with a behavior-preserving change. Move the decision about which shot outcome occurred into code that can run without a DOM, canvas, Web Audio, or animation frame. Keep the current aim geometry, ordering for overlapping birds, and prop precedence. Provide plain collision data to the rules, even if the browser still constructs the scene artwork in its current files.
+Write the shot module in TypeScript. Have it accept the round, the aim point in logical canvas coordinates, plain collision data, and controlled random inputs. It owns the full gameplay result of a shot, including ammo, prop damage, reactions, and scoring. Return a tagged outcome such as a miss, near miss, dodge, shoo, or prop break so the browser can update the HUD and play the appropriate effects. Keep the module independent of the DOM, canvas, Web Audio, and animation frames. Preserve the current aim geometry, ordering for overlapping birds, and prop precedence.
 
 Use controlled random values in tests. A dodge roll just below `0.08` can dodge when eligible. A roll of `0.08` follows the ordinary hit path. A successful dodge spends a pellet, leaves the shoo count alone, and can occur once per bird per round. Give cosmetic face selection its own random source so changing the number of facial expressions leaves gameplay odds independent. The built-in Node test runner can run these cases with `node --test`. [Node test runner](https://nodejs.org/api/test.html)
 
@@ -30,8 +38,6 @@ Use controlled random values in tests. A dodge roll just below `0.08` can dodge 
 - An intact prop absorbs a shot ahead of a pigeon. After it breaks, that prop stops absorbing shots. Identical bottles still break independently.
 - A wide miss leaves the bird alone. A near miss makes an eligible bird sidestep without increasing `shooed` or restarting its warning. A close hit shoos exactly once.
 - An eligible bird dodges once, can be shooed by a second close shot, and keeps its warning clock during the dodge. An ineligible bird follows the usual hit path even with a low roll.
-
-Keep direct `index.html` loading as a verification item while it remains a supported entry point. If a later change moves the browser entry point to native ES modules and local HTTP, make that a deliberate workflow decision and update the handover and static deployment instructions in that change.
 
 ## 2. Add a small, repeatable browser suite
 
@@ -51,7 +57,7 @@ This is a self-contained art change with an existing gameplay test. Draw a compa
 
 - Add a small frame lookup for this clip. Use the existing reaction age to select frames and keep the grin visible after the hop. Keep round timing, movement, dodge chance, and hit rectangles in the rules.
 - Mirror the sprite around its ground anchor, use integer positions at the logical 480 × 300 resolution, and check its appearance at desktop and phone sizes. Keep the artwork near the existing hit area. If you decide to change the hit area, make that a separate gameplay change with its own tests.
-- Keep the prop draw order and the current loading behavior for file and HTTP entry points. Ensure the sprite is ready before the first round or use the current drawn pose while the asset loads.
+- Keep the prop draw order. Import the sprite asset and verify that it loads on the dev server and in the production build under the site’s base path. Ensure the sprite is ready before the first round or use the current drawn pose while the asset loads. [Vite asset handling](https://vite.dev/guide/assets.html)
 - Capture the hop and grin at controlled times in the browser. Check both facing directions, both sides of a prop, and a follow-up shot during the grin. Use screenshots to inspect meaningful poses, with rule assertions for the rest.
 
 **Done when** the dodge looks better at normal game speed and the shot tests still pass unchanged. Use the same approach for the tail lift and dash crouch next. Those cues affect aiming decisions. Then add fuller walk, takeoff, and facial reaction clips as the art warrants them.
@@ -60,4 +66,4 @@ This is a self-contained art change with an existing gameplay test. Draw a compa
 
 Extract round stepping and bird timing from the browser when a change needs direct tests for warning windows, caller/partner behavior, or late arrivals. Pass elapsed time explicitly. Record the current behavior before changing timing, especially if replacing the current capped frame delta. Keep tests for a slow frame, the end of a round, and a caller whose partner has already started warning.
 
-Consider TypeScript once level data and bird state grow enough that optional fields are causing mistakes. Consider Vite if the project needs asset bundling or a standard development server. Revisit Phaser when several features need reusable scene management, asset loading, or animation tooling. If that point comes, compare one Phaser scene with the Canvas version and reuse the shot tests to check that aiming and results agree. [TypeScript narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) · [Vite static deployment](https://vite.dev/guide/static-deploy.html) · [Phaser animations](https://docs.phaser.io/phaser/concepts/animations)
+Convert more modules to TypeScript as their boundaries become clear. Round state, pigeon behavior, and level data are good next candidates. Revisit Phaser when several features need reusable scene management, asset loading, or animation tooling. If that point comes, compare one Phaser scene with the Canvas version and reuse the shot tests to check that aiming and results agree. [TypeScript narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) · [Phaser animations](https://docs.phaser.io/phaser/concepts/animations)
