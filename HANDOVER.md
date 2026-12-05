@@ -67,4 +67,4 @@ npm run build
 npm run preview
 ```
 
-Publish the contents of `dist/` as the static site. The build uses relative asset paths so the game can run at the site root or under a path such as `/hato-panic/`. Configure GitHub Pages to deploy the build artifact when switching the live site to this workflow.
+The build uses relative asset paths so it can run at the site root or under `/hato-panic/`. The [Pages workflow](.github/workflows/pages.yml) type-checks, builds, and publishes `dist/` on pushes to `master`. Set **Settings → Pages → Source** to **GitHub Actions** to activate this deployment path. After the first deployment, check that the [live game](https://ocowchun.github.io/hato-panic/) starts, reloads, and advances to Shopping Street.
