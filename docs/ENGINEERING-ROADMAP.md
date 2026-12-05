@@ -57,6 +57,8 @@ Promote a few existing Playwright CLI scenarios to checked-in Playwright Test sp
 
 ## 3. Pilot sprite animation on the dodge and grin
 
+**Implemented and verified locally.** The ordinary walking pigeon uses four sprite poses for its dodge. The browser suite checks the frame sequence and mirroring in both directions, the teapot's draw order, and a follow-up shot during the grin. The PNG loads and animates at normal speed in the production build served under `/hato-panic/`. The [handover](../HANDOVER.md#edit-the-dodge-sprite) records how to edit and export the sheet.
+
 This is a self-contained art change with an existing gameplay test. Draw a compact sequence with an anticipation pose, a hop, a landing, and a held grin. Use Aseprite or another pixel editor that can export a PNG sprite sheet. Start with equal-size cells and one shared ground anchor under the feet. Keep the editable art source with the export, or document where to find it and how to regenerate the PNG. [Aseprite sprite sheets](https://aseprite.org/docs/sprite-sheet/)
 
 - Add a small frame lookup for this clip. Use the existing reaction age to select frames and keep the grin visible after the hop. Keep round timing, movement, dodge chance, and hit rectangles in the rules.

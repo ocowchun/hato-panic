@@ -1,3 +1,5 @@
+import { drawDodgeSprite } from "./sprites/dodge.js";
+
 export const art = (() => {
   const backdrop = document.createElement("canvas");
   backdrop.width = 480;
@@ -286,6 +288,10 @@ export const art = (() => {
       rect(ctx, "#ebd9ab", -31, -7, 10, 1);
     }
     if (!air) rect(ctx, "#514e3b54", -11, 1, 24, 2);
+    if (kind === "ordinary" && state === "walking" && swagger?.dodge && drawDodgeSprite(ctx, swagger.age)) {
+      ctx.restore();
+      return;
+    }
     if (dodging) ctx.translate(0, -Math.round(5 * Math.sin(Math.PI * swagger.age / .16)));
     if (!air) {
       rect(ctx, "#ad715e", -5 + step * 2, -2, 2, 4);

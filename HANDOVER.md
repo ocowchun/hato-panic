@@ -34,6 +34,17 @@ For proposed improvements to the game rules, testing, and sprite animation, see 
 | [src/levels.js](src/levels.js) | Level order, arrival schedules, pigeon routes, and postcard copy |
 | [src/game.js](src/game.js) | Pigeon behavior, controls, round state, level navigation, scores, and sound |
 | [src/rules/shots.ts](src/rules/shots.ts) | Shot outcomes, ammo, cover, dodge rules, and keyboard aiming |
+| [src/art/sprites/dodge.js](src/art/sprites/dodge.js) | Frame selection and drawing for the ordinary walking pigeon's dodge |
+
+## Edit the dodge sprite
+
+Edit [dodge.xpm](src/art/sprites/dodge.xpm), then export the transparent PNG with ImageMagick from the repo root.
+
+```sh
+magick src/art/sprites/dodge.xpm -strip PNG32:src/art/sprites/dodge.png
+```
+
+The four 40 × 32 cells show the tuck, hop, landing, and grin in that order. Each cell uses the same ground anchor at (20, 27). Keep that anchor when editing poses so the pigeon stays aligned in both directions.
 
 ## Verification
 
@@ -57,7 +68,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-Desktop Chromium covers mouse drag-to-reload, keyboard reload, retry, and level progression. Mobile WebKit uses emulated touch taps to check aiming and the full damage postcard at 320 px. The mobile postcard test reloads through the keyboard controls. Play a normal-speed round when reviewing game feel.
+Desktop Chromium covers mouse drag-to-reload, keyboard reload, both dodge directions, retry, and level progression. Mobile WebKit uses emulated touch taps to check aiming and the full damage postcard at 320 px. The mobile postcard test reloads through the keyboard controls. Play a normal-speed round when reviewing game feel.
 
 For an exploratory Playwright CLI session, start Vite yourself from the repository root.
 
