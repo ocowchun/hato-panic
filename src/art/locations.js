@@ -1,7 +1,6 @@
-import { art } from "./garden.js";
+import { rect, shape } from "./pixels.js";
 
 export const locations = (() => {
-  const { rect, shape } = art;
   const shops = [
     { x: 0, width: 150, roof: 42, wall: "#e6ddc4", wood: "#624d3e", cloth: "#37666f", sign: "青葉茶舗", door: 87 },
     { x: 150, width: 178, roof: 33, wall: "#f2e7ce", wood: "#654737", cloth: "#963f42", sign: "小春堂", door: 61 },

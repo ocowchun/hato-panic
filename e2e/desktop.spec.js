@@ -97,6 +97,49 @@ for (const { facing, shotX, direction } of [
   });
 }
 
+test("raises and holds the warning tail in both directions without changing splat timing or cover", async ({ page }) => {
+  await page.evaluate(() => {
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+    window.warningPoses = [];
+    CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+      if (image instanceof HTMLImageElement && /\/warning(?:-[^/]+)?\.png$/.test(new URL(image.currentSrc).pathname)) {
+        const { a, e, f } = this.getTransform();
+        const frame = args[0] / 40;
+        const previous = window.warningPoses.at(-1);
+        if (previous?.frame !== frame || previous.direction !== a) {
+          window.warningPoses.push({ frame, direction: a, x: e, y: f });
+        }
+      }
+      drawImage.call(this, image, ...args);
+    };
+  });
+
+  const poses = () => page.evaluate(() => window.warningPoses);
+  const teapotPixel = () => page.locator("#garden").evaluate(canvas =>
+    Array.from(canvas.getContext("2d").getImageData(131, 255, 1, 1).data));
+  const intactTeapot = await teapotPixel();
+  await page.clock.runFor(6650);
+  expect(await poses()).toEqual([]);
+  await page.clock.runFor(450);
+  const rightFacing = await poses();
+  expect(rightFacing.map(pose => pose.frame)).toEqual([0, 1, 2]);
+  expect(rightFacing.every(pose => pose.direction === 1)).toBe(true);
+  expect(rightFacing.at(-1).x).toBeGreaterThan(131);
+  expect(rightFacing.at(-1).x - 131).toBeLessThan(13);
+  expect(rightFacing.at(-1).y - 255).toBeLessThan(16);
+  expect(await teapotPixel()).toEqual(intactTeapot);
+
+  await page.clock.runFor(800);
+  expect(await poses()).toEqual(rightFacing);
+  await expect(page.locator("#splats")).toHaveText("0");
+  await page.clock.runFor(400);
+  await expect(page.locator("#splats")).toHaveText("1");
+
+  await page.clock.runFor(800);
+  expect((await poses()).filter(pose => pose.direction === -1).map(pose => pose.frame)).toEqual([0, 1, 2]);
+  await expect(page.locator("#broken")).toHaveText("0");
+});
+
 test("retries a damaged Veranda, advances after a messy round, and returns from the shrine", async ({ page }) => {
   await shoot(page, 129, 256);
   await finishRound(page);

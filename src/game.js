@@ -1,4 +1,6 @@
 import { art } from "./art/garden.js";
+import { drawPigeon } from "./art/pigeon.js";
+import { rect } from "./art/pixels.js";
 import { levels } from "./levels.js";
 import { advanceRound, roundDuration } from "./rules/round.ts";
 import { keyboardAim, resolveShot } from "./rules/shots.ts";
@@ -73,16 +75,16 @@ function draw() {
   const { elapsed, level: { location } } = round;
   art.garden(ctx, location, elapsed, elapsed / roundDuration);
   for (const mark of round.mess) art.splat(ctx, mark);
-  for (const bird of [...round.birds].sort((a, b) => a.y - b.y)) art.pigeon(ctx, bird);
+  for (const bird of [...round.birds].sort((a, b) => a.y - b.y)) drawPigeon(ctx, bird);
   art.drawDecorations(ctx, location, round.broken);
   for (const { x, y, age, hit } of round.shots) {
     if (age < .095) {
       const t = age / .095;
-      art.rect(ctx, "#fff5cf", 240 + (x - 240) * t, 300 + (y - 300) * t, 2, 2);
+      rect(ctx, "#fff5cf", 240 + (x - 240) * t, 300 + (y - 300) * t, 2, 2);
     } else {
       const spread = 3 + Math.floor(age * 35);
       for (const [dx, dy] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
-        art.rect(ctx, hit ? "#fff0be" : "#d5bca3", x + dx * spread, y + dy * spread, 2, 2);
+        rect(ctx, hit ? "#fff0be" : "#d5bca3", x + dx * spread, y + dy * spread, 2, 2);
       }
     }
   }

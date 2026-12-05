@@ -4,7 +4,7 @@
 
 **Reviewed through** · `6f899d2`
 
-Steps 0–3 are complete, and Step 4's round timing extraction is complete. The game uses Canvas and HTML controls across all three levels. TypeScript rules now handle shots, movement, and timing, and the ordinary walking pigeon's dodge is the first sprite clip. Start with the [handover for setup and playtesting](../HANDOVER.md).
+Steps 0–3 are complete, and Step 4's round timing extraction is complete. The game uses Canvas and HTML controls across all three levels. TypeScript rules handle shots, movement, and timing. Pigeon sprites now cover the ordinary walking dodge and the tail lift across all three pigeon types. Start with the [handover for setup and playtesting](../HANDOVER.md).
 
 ## Where the code lives
 
@@ -29,7 +29,7 @@ Eight Node tests cover empty shots, prop precedence and broken cover, independen
 
 ## 2. Add a small, repeatable browser suite
 
-**Complete.** Seven checked-in Playwright tests run in desktop Chromium and mobile WebKit at 320 px. They cover mouse and keyboard reload, touch aiming, both dodge directions, retry, level progression, and the full Shopping Street damage postcard. The mobile postcard test uses touch for aiming and the keyboard for reloading. [Desktop tests](../e2e/desktop.spec.js) · [Mobile tests](../e2e/mobile.spec.js)
+**Complete.** Eight checked-in Playwright tests run in desktop Chromium and mobile WebKit at 320 px. They cover mouse and keyboard reload, touch aiming, dodges, the tail lift and splat timing, retry, level progression, and the full Shopping Street damage postcard. The mobile postcard test uses touch for aiming and the keyboard for reloading. [Desktop tests](../e2e/desktop.spec.js) · [Mobile tests](../e2e/mobile.spec.js)
 
 Run `npm run test:browser` using the browser setup in the handover. The suite controls time and random rolls for reproducibility. Use normal-speed playtests to judge whether a cue is readable while aiming or reloading. [Browser setup](../HANDOVER.md#rerun-the-browser-playtest)
 
@@ -47,6 +47,6 @@ Four Node tests cover a slow frame and its arrival cutoff, a splat at sunset, a 
 
 ## Next work
 
-- **Tail lift and dash crouch.** Pilot the next sprite clips on these cues because they affect when players aim. Keep the existing movement, timing, hit areas, and cover draw order. Check the cues at normal speed on desktop and phone before expanding to walk, takeoff, or facial reaction clips.
+- **Dash crouch.** The tail lift is complete. Pilot the dash crouch next and preserve movement, timing, hit areas, and cover draw order. Check the cue at normal speed on desktop and phone before moving on to the caller's coo. [Ranked sprite review](SPRITE-REVIEW.md)
 - **Typed level data.** When a new level or bird needs more configuration, consider typing the level definitions and replacing extended positional arrival entries with named fields. Add stable level IDs when something outside the browser needs to reference a level.
 - **Engine choice.** Revisit Phaser when several features need shared scene management, asset loading, or animation tools. Compare one scene with the Canvas version and reuse the shot tests to check whether aiming and results agree.

@@ -29,7 +29,8 @@ For proposed improvements to the game rules, testing, and sprite animation, see 
 | --- | --- |
 | [index.html](index.html) | Page, game canvas, score display, and start and end overlays |
 | [src/style.css](src/style.css) | Responsive layout, typography, buttons, and pixel scaling |
-| [src/art/garden.js](src/art/garden.js) | Veranda artwork, shared scene rendering, and pigeon sprites |
+| [src/art/garden.js](src/art/garden.js) | Veranda artwork, shared backdrop rendering, and prop drawing |
+| [src/art/pigeon.js](src/art/pigeon.js) | Pigeon poses, mirroring, shadows, and sprite selection |
 | [src/art/locations.js](src/art/locations.js) | Shopping Street and Hilltop Shrine artwork and props |
 | [src/levels.js](src/levels.js) | Level order, arrival schedules, pigeon routes, and postcard copy |
 | [src/game.js](src/game.js) | Animation frames, rendering, controls, level navigation, scores, and sound |
@@ -46,6 +47,16 @@ magick src/art/sprites/dodge.xpm -strip PNG32:src/art/sprites/dodge.png
 ```
 
 The four 40 × 32 cells show the tuck, hop, landing, and grin in that order. Each cell uses the same ground anchor at (20, 27). Keep that anchor when editing poses so the pigeon stays aligned in both directions.
+
+## Edit the tail-lift sprite
+
+Edit [warning.xpm](src/art/sprites/warning.xpm), then export it from the repo root.
+
+```sh
+magick src/art/sprites/warning.xpm -strip PNG32:src/art/sprites/warning.png
+```
+
+Rows are ordinary, dash, and caller. Each row has three 40 × 32 cells for the lift, peak, and held warning. They share the dodge sprite's ground anchor. The held pose starts at 150 ms and lasts until the bird leaves the warning state. Pigeons reacting to shots during the warning use the procedural raised-tail pose so the dodge or near-miss reaction stays visible.
 
 ## Verification
 
