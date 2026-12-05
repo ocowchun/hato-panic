@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { keyboardAim, resolveShot } from "../shot-rules.ts";
+import { keyboardAim, resolveShot } from "../src/rules/shots.ts";
 
 const field = { width: 480, height: 300 };
 const unexpectedRoll = () => assert.fail("This shot should not roll for a dodge");

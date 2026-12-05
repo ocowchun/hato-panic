@@ -10,10 +10,10 @@ Start with [HANDOVER.md](HANDOVER.md) for the current game, controls, and browse
 
 ## Code structure
 
-- [index.html](index.html) and [style.css](style.css) own the canvas, controls, overlays, and responsive layout. Keep buttons, focus, and live status in HTML.
-- [levels.js](levels.js) owns level order, arrival schedules, pigeon routes, and copy. [locations.js](locations.js) owns Shopping Street and Hilltop Shrine artwork and props.
-- [garden.js](garden.js) owns the Veranda and shared canvas drawing, including pigeon poses. Intact prop geometry also determines what absorbs a shot.
-- [game.js](game.js) currently owns the round loop, bird behavior, shot resolution, input, HUD, and sound. Extract one responsibility when it makes a change easier to test or reuse. The roadmap recommends starting with shot resolution.
+- [index.html](index.html) and [src/style.css](src/style.css) own the canvas, controls, overlays, and responsive layout. Keep buttons, focus, and live status in HTML.
+- [src/levels.js](src/levels.js) owns level order, arrival schedules, pigeon routes, and copy.
+- [src/art/](src/art/) owns the location artwork, props, and shared canvas drawing, including pigeon poses. Intact prop geometry also determines what absorbs a shot.
+- [src/game.js](src/game.js) owns the round loop, bird behavior, input, HUD, and sound. [src/rules/shots.ts](src/rules/shots.ts) owns shot resolution and keyboard targeting. Extract one gameplay responsibility at a time into `src/rules/` when it makes a change easier to test or reuse.
 
 ### Keep responsibilities clear
 

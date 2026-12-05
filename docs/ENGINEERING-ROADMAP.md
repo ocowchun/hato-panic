@@ -16,7 +16,7 @@ Keep the current Canvas renderer and HTML controls. Set up Vite and TypeScript c
 | Pigeon animation | `updateBird()` decides behavior. `pigeon()` draws poses from state and age, including facial reactions and the dodge. | Keep movement and gameplay timing in the round rules. Let the renderer choose frames from that state. The same bird should behave identically with its old artwork or a sprite sheet. |
 | Verification | The handover records browser playtests. The reviewed commit has no checked-in automated test suite. | Keep the smallest regression tests in Git so later changes can rerun them. Test rules under Node and keep browser tests for actual controls and layout. |
 
-Source tour · [Round rules and browser controls](../game.js) · [Level definitions](../levels.js) · [Scene and prop art](../locations.js) · [Pigeon and cover rendering](../garden.js)
+Source tour · [Round loop and browser controls](../src/game.js) · [Level definitions](../src/levels.js) · [Scene and prop art](../src/art/locations.js) · [Pigeon and cover rendering](../src/art/garden.js)
 
 ## 0. Set up Vite and TypeScript checking
 
@@ -39,7 +39,7 @@ Use controlled random values in tests. A dodge roll just below `0.08` can dodge 
 - A wide miss leaves the bird alone. A near miss makes an eligible bird sidestep without increasing `shooed` or restarting its warning. A close hit shoos exactly once.
 - An eligible bird dodges once, can be shooed by a second close shot, and keeps its warning clock during the dodge. An ineligible bird follows the usual hit path even with a low roll.
 
-**Verified locally** · [The shot rules](../shot-rules.ts) now run outside the browser, and `npm test` runs eight regression cases. Playwright verified a dodge and follow-up hit, drag-to-reload, and level progression on the dev server and the built site under `/hato-panic/`.
+**Verified locally** · [The shot rules](../src/rules/shots.ts) now run outside the browser, and `npm test` runs eight regression cases. Playwright verified a dodge and follow-up hit, drag-to-reload, and level progression on the dev server and the built site under `/hato-panic/`.
 
 ## 2. Add a small, repeatable browser suite
 

@@ -1,5 +1,5 @@
-import { art } from "./garden.js";
-import { locations } from "./locations.js";
+import { art } from "./art/garden.js";
+import { locations } from "./art/locations.js";
 
 export const levels = [
   {

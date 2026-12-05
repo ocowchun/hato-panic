@@ -28,16 +28,16 @@ For proposed improvements to the game rules, testing, and sprite animation, see 
 | File | Responsibility |
 | --- | --- |
 | [index.html](index.html) | Page, game canvas, score display, and start and end overlays |
-| [style.css](style.css) | Responsive layout, typography, buttons, and pixel scaling |
-| [garden.js](garden.js) | Veranda artwork, shared scene rendering, and pigeon sprites |
-| [locations.js](locations.js) | Shopping Street and Hilltop Shrine artwork and props |
-| [levels.js](levels.js) | Level order, arrival schedules, pigeon routes, and postcard copy |
-| [game.js](game.js) | Pigeon behavior, controls, round state, level navigation, scores, and sound |
-| [shot-rules.ts](shot-rules.ts) | Shot outcomes, ammo, cover, dodge rules, and keyboard aiming |
+| [src/style.css](src/style.css) | Responsive layout, typography, buttons, and pixel scaling |
+| [src/art/garden.js](src/art/garden.js) | Veranda artwork, shared scene rendering, and pigeon sprites |
+| [src/art/locations.js](src/art/locations.js) | Shopping Street and Hilltop Shrine artwork and props |
+| [src/levels.js](src/levels.js) | Level order, arrival schedules, pigeon routes, and postcard copy |
+| [src/game.js](src/game.js) | Pigeon behavior, controls, round state, level navigation, scores, and sound |
+| [src/rules/shots.ts](src/rules/shots.ts) | Shot outcomes, ammo, cover, dodge rules, and keyboard aiming |
 
 ## Verification
 
-- Passed `node --check garden.js` and `node --check game.js`.
+- Passed `node --check src/art/garden.js` and `node --check src/game.js`.
 - Passed the Playwright CLI desktop playtest at 1280 × 720 and the mobile WebKit playtest with iPhone 15 emulation. On both, a clear round ended at 15 shooed, zero splats, and zero breaks. A separate spotless-gravel round with both decorations broken lost the clean verdict and named both decorations. Replay restored the timer, scores, and intact props.
 - Desktop Space skipped a warning pigeon fully behind the bonsai and shooed the exposed bird. Mobile received trusted touch input and both overlays fit at 393 px and 320 px. The tests also checked overlap during the opening, the three-bird sunset flock, and splats from unattended pigeons.
 - A normal-speed Chromium run switched to the second pigeon at about 5 seconds, then shooed the first as it cleared the teapot. The postcard appeared after 45.3 seconds. Breaking the teapot with sound enabled produced a measurable Web Audio clink signal.

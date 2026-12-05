@@ -1,6 +1,6 @@
-import { art } from "./garden.js";
+import { art } from "./art/garden.js";
 import { levels } from "./levels.js";
-import { keyboardAim, resolveShot, swaggerStates } from "./shot-rules.ts";
+import { keyboardAim, resolveShot, swaggerStates } from "./rules/shots.ts";
 
 const canvas = document.querySelector("#garden");
 const ctx = canvas.getContext("2d");
