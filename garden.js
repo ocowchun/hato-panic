@@ -186,12 +186,6 @@ export const art = (() => {
     },
   ];
 
-  function decorationAt(location, x, y, broken) {
-    return location.decorations.find(decoration => !broken.has(decoration) && decoration.intact.some(
-      ([left, top, width, height]) => x >= left && x < left + width && y >= top && y < top + height,
-    ));
-  }
-
   function drawDecorations(ctx, location, broken) {
     for (const decoration of location.decorations) {
       const pixels = broken.has(decoration) ? decoration.broken : decoration.intact;
@@ -354,5 +348,5 @@ export const art = (() => {
     rect(ctx, "#fff4dc", x - 9, y + 4, 2, 1);
   }
 
-  return { veranda: { backdrop, decorations }, garden, pigeon, splat, rect, shape, decorationAt, drawDecorations };
+  return { veranda: { backdrop, decorations }, garden, pigeon, splat, rect, shape, drawDecorations };
 })();

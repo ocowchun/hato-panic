@@ -39,6 +39,8 @@ Use controlled random values in tests. A dodge roll just below `0.08` can dodge 
 - A wide miss leaves the bird alone. A near miss makes an eligible bird sidestep without increasing `shooed` or restarting its warning. A close hit shoos exactly once.
 - An eligible bird dodges once, can be shooed by a second close shot, and keeps its warning clock during the dodge. An ineligible bird follows the usual hit path even with a low roll.
 
+**Verified locally** · [The shot rules](../shot-rules.ts) now run outside the browser, and `npm test` runs eight regression cases. Playwright verified a dodge and follow-up hit, drag-to-reload, and level progression on the dev server and the built site under `/hato-panic/`.
+
 ## 2. Add a small, repeatable browser suite
 
 Promote a few existing Playwright CLI scenarios to checked-in Playwright Test specs. Use the same controls a player uses. Keep the 45-second timer in production and advance animation frames with `page.clock.runFor()` in the test. Supply deterministic random values for scenarios that expect a clean round. Put the rules tests and browser suite behind documented commands. [Playwright Clock](https://playwright.dev/docs/clock)

@@ -29,10 +29,11 @@ For proposed improvements to the game rules, testing, and sprite animation, see 
 | --- | --- |
 | [index.html](index.html) | Page, game canvas, score display, and start and end overlays |
 | [style.css](style.css) | Responsive layout, typography, buttons, and pixel scaling |
-| [garden.js](garden.js) | Veranda artwork, shared scene rendering, pigeon sprites, and prop hit detection |
+| [garden.js](garden.js) | Veranda artwork, shared scene rendering, and pigeon sprites |
 | [locations.js](locations.js) | Shopping Street and Hilltop Shrine artwork and props |
 | [levels.js](levels.js) | Level order, arrival schedules, pigeon routes, and postcard copy |
 | [game.js](game.js) | Pigeon behavior, controls, round state, level navigation, scores, and sound |
+| [shot-rules.ts](shot-rules.ts) | Shot outcomes, ammo, cover, dodge rules, and keyboard aiming |
 
 ## Verification
 
@@ -62,9 +63,10 @@ playwright-cli -s=hato-mobile open http://127.0.0.1:8765/ --browser=webkit --dev
 ## Check and build
 
 ```sh
+npm test
 npm run typecheck
 npm run build
 npm run preview
 ```
 
-The build uses relative asset paths so it can run at the site root or under `/hato-panic/`. The [Pages workflow](.github/workflows/pages.yml) type-checks, builds, and publishes `dist/` on pushes to `master`. Set **Settings → Pages → Source** to **GitHub Actions** to activate this deployment path. After the first deployment, check that the [live game](https://ocowchun.github.io/hato-panic/) starts, reloads, and advances to Shopping Street.
+The build uses relative asset paths so it can run at the site root or under `/hato-panic/`. The [Pages workflow](.github/workflows/pages.yml) runs the shot tests, type-checks, builds, and publishes `dist/` on pushes to `master`. Set **Settings → Pages → Source** to **GitHub Actions** to activate this deployment path. After the first deployment, check that the [live game](https://ocowchun.github.io/hato-panic/) starts, reloads, and advances to Shopping Street.
