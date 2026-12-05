@@ -1,0 +1,63 @@
+# Hato Panic engineering review and roadmap
+
+**Audience** · Agents and developers extending the game.
+
+**Reviewed at** · `d7815fc`
+
+Keep the current Canvas renderer and HTML controls. First make one gameplay rule testable without a browser, then pilot sprite sheets on one pigeon reaction. Each step below can ship on its own. Treat the steps as proposals, and use [HANDOVER.md](../HANDOVER.md) for the current playtest instructions.
+
+## What to keep and where to improve
+
+| Area | Current design | Recommended change |
+| --- | --- | --- |
+| Levels | All three levels use one round loop. `levels.js` holds arrivals and copy. `locations.js` supplies the street and shrine art. | Give each level a stable ID when the data needs to be consumed outside the browser. Keep arrivals, routes, and prop positions in level data. Use named fields when adding optional behavior parameters. |
+| Shot rules | `fire()` spends ammo, checks cover, rolls a dodge, updates the HUD, plays sound, and records the outcome. | Extract shot resolution first. Give it a round, a point in canvas coordinates, and a source of randomness. Have the browser apply the result to the HUD, sound, and visual effects. |
+| Cover | The same intact prop rectangles drive drawing and hit detection. Broken props render differently and stop absorbing shots. | Preserve that agreement as art changes. If a future prop becomes a sprite, keep its collision shape explicit and check it against the visible silhouette. |
+| Pigeon animation | `updateBird()` decides behavior. `pigeon()` draws poses from state and age, including facial reactions and the dodge. | Keep movement and gameplay timing in the round rules. Let the renderer choose frames from that state. The same bird should behave identically with its old artwork or a sprite sheet. |
+| Verification | The handover records browser playtests. The reviewed commit has no checked-in automated test suite. | Keep the smallest regression tests in Git so later changes can rerun them. Test rules under Node and keep browser tests for actual controls and layout. |
+
+Source tour · [Round rules and browser controls](../game.js) · [Level definitions](../levels.js) · [Scene and prop art](../locations.js) · [Pigeon and cover rendering](../garden.js)
+
+## 1. Extract and test shot resolution
+
+Start with a behavior-preserving change. Move the decision about which shot outcome occurred into code that can run without a DOM, canvas, Web Audio, or animation frame. Keep the current aim geometry, ordering for overlapping birds, and prop precedence. Provide plain collision data to the rules, even if the browser still constructs the scene artwork in its current files.
+
+Use controlled random values in tests. A dodge roll just below `0.08` can dodge when eligible. A roll of `0.08` follows the ordinary hit path. A successful dodge spends a pellet, leaves the shoo count alone, and can occur once per bird per round. Give cosmetic face selection its own random source so changing the number of facial expressions leaves gameplay odds independent. The built-in Node test runner can run these cases with `node --test`. [Node test runner](https://nodejs.org/api/test.html)
+
+**Done when** the checked-in tests cover these cases:
+
+- An empty shot leaves ammo at zero and produces no hit or damage. A valid shot spends exactly one pellet.
+- An intact prop absorbs a shot ahead of a pigeon. After it breaks, that prop stops absorbing shots. Identical bottles still break independently.
+- A wide miss leaves the bird alone. A near miss makes an eligible bird sidestep without increasing `shooed` or restarting its warning. A close hit shoos exactly once.
+- An eligible bird dodges once, can be shooed by a second close shot, and keeps its warning clock during the dodge. An ineligible bird follows the usual hit path even with a low roll.
+
+Keep direct `index.html` loading as a verification item while it remains a supported entry point. If a later change moves the browser entry point to native ES modules and local HTTP, make that a deliberate workflow decision and update the handover and static deployment instructions in that change.
+
+## 2. Add a small, repeatable browser suite
+
+Promote a few existing Playwright CLI scenarios to checked-in Playwright Test specs. Use the same controls a player uses. Keep the 45-second timer in production and advance animation frames with `page.clock.runFor()` in the test. Supply deterministic random values for scenarios that expect a clean round. Put the rules tests and browser suite behind documented commands. [Playwright Clock](https://playwright.dev/docs/clock)
+
+| Flow | Check |
+| --- | --- |
+| Ammo and reload | Spend the last pellet, see the empty hint, miss the slot, and then load exactly one pellet. Check keyboard pickup, cancellation, and placement. |
+| Mobile targeting | Confirm a tap near the center of a visible bird lands correctly after canvas scaling. Check the reload tray and the longest damage postcard at 320 px. Identify whether a drag test uses emulated touch or mouse input in a mobile viewport. |
+| Results and progression | Finish a messy Veranda round and advance. Retry a level to restore ammo, props, scores, and timing. Confirm the final postcard can return to the Veranda. |
+
+**Done when** another agent can run the same checks from a clean checkout without a temporary script. Keep a normal-speed playthrough for judging the feel of cues and motion. Simulated time is useful for repeatability, and real time shows whether a player can read the animations while aiming or reloading.
+
+## 3. Pilot sprite animation on the dodge and grin
+
+This is a self-contained art change with an existing gameplay test. Draw a compact sequence with an anticipation pose, a hop, a landing, and a held grin. Use Aseprite or another pixel editor that can export a PNG sprite sheet. Start with equal-size cells and one shared ground anchor under the feet. Keep the editable art source with the export, or document where to find it and how to regenerate the PNG. [Aseprite sprite sheets](https://aseprite.org/docs/sprite-sheet/)
+
+- Add a small frame lookup for this clip. Use the existing reaction age to select frames and keep the grin visible after the hop. Keep round timing, movement, dodge chance, and hit rectangles in the rules.
+- Mirror the sprite around its ground anchor, use integer positions at the logical 480 × 300 resolution, and check its appearance at desktop and phone sizes. Keep the artwork near the existing hit area. If you decide to change the hit area, make that a separate gameplay change with its own tests.
+- Keep the prop draw order and the current loading behavior for file and HTTP entry points. Ensure the sprite is ready before the first round or use the current drawn pose while the asset loads.
+- Capture the hop and grin at controlled times in the browser. Check both facing directions, both sides of a prop, and a follow-up shot during the grin. Use screenshots to inspect meaningful poses, with rule assertions for the rest.
+
+**Done when** the dodge looks better at normal game speed and the shot tests still pass unchanged. Use the same approach for the tail lift and dash crouch next. Those cues affect aiming decisions. Then add fuller walk, takeoff, and facial reaction clips as the art warrants them.
+
+## 4. Extend the structure when the game needs it
+
+Extract round stepping and bird timing from the browser when a change needs direct tests for warning windows, caller/partner behavior, or late arrivals. Pass elapsed time explicitly. Record the current behavior before changing timing, especially if replacing the current capped frame delta. Keep tests for a slow frame, the end of a round, and a caller whose partner has already started warning.
+
+Consider TypeScript once level data and bird state grow enough that optional fields are causing mistakes. Consider Vite if the project needs asset bundling or a standard development server. Revisit Phaser when several features need reusable scene management, asset loading, or animation tooling. If that point comes, compare one Phaser scene with the Canvas version and reuse the shot tests to check that aiming and results agree. [TypeScript narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) · [Vite static deployment](https://vite.dev/guide/static-deploy.html) · [Phaser animations](https://docs.phaser.io/phaser/concepts/animations)

@@ -4,6 +4,8 @@
 
 Open [index.html](index.html) directly in a browser and select **Start afternoon**. The prototype uses HTML, CSS, and JavaScript with no dependencies or build step.
 
+For proposed improvements to the game rules, testing, and sprite animation, see the [engineering review and roadmap](docs/ENGINEERING-ROADMAP.md).
+
 ## Approved design
 
 - Three locations in order. The **Veranda** introduces cover, **Shopping Street** adds a pigeon that crouches and dashes behind a planter, and **Hilltop Shrine** adds a calling pigeon that can bring forward its partner's tail lift. The latter two locations have their own breakable decorations.
