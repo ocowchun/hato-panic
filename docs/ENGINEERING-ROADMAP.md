@@ -53,6 +53,8 @@ Promote a few existing Playwright CLI scenarios to checked-in Playwright Test sp
 
 **Done when** another agent can run the same checks from a clean checkout without a temporary script. Keep a normal-speed playthrough for judging the feel of cues and motion. Simulated time is useful for repeatability, and real time shows whether a player can read the animations while aiming or reloading.
 
+**Verified locally** · `npm run test:browser` runs five checked-in Playwright tests across desktop Chromium and 320 px mobile WebKit. They cover ammo and reload, touch aiming, the full Shopping Street damage postcard, retry, and level progression. The desktop reload test uses mouse drag. The mobile postcard test uses touch aiming and keyboard reload. See [setup and commands](../HANDOVER.md#rerun-the-browser-playtest).
+
 ## 3. Pilot sprite animation on the dodge and grin
 
 This is a self-contained art change with an existing gameplay test. Draw a compact sequence with an anticipation pose, a hop, a landing, and a held grin. Use Aseprite or another pixel editor that can export a PNG sprite sheet. Start with equal-size cells and one shared ground anchor under the feet. Keep the editable art source with the export, or document where to find it and how to regenerate the PNG. [Aseprite sprite sheets](https://aseprite.org/docs/sprite-sheet/)

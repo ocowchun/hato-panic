@@ -49,7 +49,17 @@ For proposed improvements to the game rules, testing, and sprite animation, see 
 
 ## Rerun the browser playtest
 
-From the repository root, start Vite on port 8765 for reproducible browser playtests.
+To run the checked-in Playwright suite from a fresh checkout, install the dependencies and browsers, then run the suite. It starts and stops its own Vite server on port 8765.
+
+```sh
+npm ci
+npx playwright install chromium webkit
+npm run test:browser
+```
+
+Desktop Chromium covers mouse drag-to-reload, keyboard reload, retry, and level progression. Mobile WebKit uses emulated touch taps to check aiming and the full damage postcard at 320 px. The mobile postcard test reloads through the keyboard controls. Play a normal-speed round when reviewing game feel.
+
+For an exploratory Playwright CLI session, start Vite yourself from the repository root.
 
 ```sh
 npm run dev -- --host 127.0.0.1 --port 8765 --strictPort
