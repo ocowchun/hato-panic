@@ -49,3 +49,14 @@ test("the reload tray and full Shopping Street damage postcard fit at 320 px", a
   expect(card.y + card.height).toBeLessThanOrEqual(canvas.y + canvas.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 });
+
+test("tapping a dropped box collects it without a second shot", async ({ page }) => {
+  await page.evaluate(() => { Math.random = () => .1; });
+  await page.clock.runFor(3350);
+  await shootWithTouch(page, 110, 257);
+  await expect(page.locator("#ammo-count")).toHaveText("2/3");
+  await page.getByRole("button", { name: "Collect clockwork ammo box" }).tap();
+  await expect(page.locator("#ammo-count")).toHaveText("3/3");
+  await expect(page.locator("#shooed")).toHaveText("1");
+  await expect(page.locator("#broken")).toHaveText("0");
+});

@@ -162,3 +162,26 @@ test("retries a damaged Veranda, advances after a messy round, and returns from 
   await page.getByRole("button", { name: "Back to Veranda" }).click();
   await expect(page.getByRole("heading", { name: "Tea on the veranda" })).toBeVisible();
 });
+
+test("debug controls start a level and force a clockwork box for keyboard collection", async ({ page }) => {
+  await expect(page.getByRole("group", { name: "Debug controls" })).toHaveCount(0);
+  await page.goto("/?debug=1");
+  await page.getByRole("combobox").selectOption({ label: "Shopping Street" });
+  await page.getByRole("button", { name: "Start selected level" }).click();
+  await expect(page.locator("#garden")).toHaveAttribute("aria-label", /Shopping Street/);
+  await page.getByLabel("Force next eligible drop").check();
+  await page.clock.runFor(3350);
+  await page.locator("#garden").focus();
+  await page.keyboard.press("Space");
+  const box = page.getByRole("button", { name: "Collect clockwork ammo box" });
+  await expect(box).toBeVisible();
+  await page.getByRole("button", { name: "Empty magazine" }).click();
+  await page.keyboard.press("e");
+  await expect(box).toBeHidden();
+  await expect(page.locator("#ammo-count")).toHaveText("1/3");
+  await page.clock.runFor(1050);
+  await expect(page.locator("#ammo-count")).toHaveText("2/3");
+  await page.clock.runFor(4000);
+  await expect(page.locator("#ammo-count")).toHaveText("3/3");
+  await expect(page.locator("#reload-status")).toHaveText("Drag to reload");
+});

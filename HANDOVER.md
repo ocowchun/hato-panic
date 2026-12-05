@@ -103,3 +103,9 @@ npm run preview
 ```
 
 The build uses relative asset paths so it can run at the site root or under `/hato-panic/`. The [Pages workflow](.github/workflows/pages.yml) runs the shot tests, type-checks, builds, and publishes `dist/` on pushes to `master`. Set **Settings → Pages → Source** to **GitHub Actions** to activate this deployment path. After the first deployment, check that the [live game](https://ocowchun.github.io/hato-panic/) starts, reloads, and advances to Shopping Street.
+
+## Clockwork ammo box and debug controls
+
+A successful shoo has a 15% chance to drop a clockwork ammo box when no box or refill is active. Tap or click the box, or press **E**, within three seconds. Collection loads one pellet immediately and another each second for five seconds, up to three pellets.
+
+Append `?debug=1` to the game URL to show the debug controls beneath the reload tray. Select a level and choose **Start selected level** to begin a fresh round. **Force next eligible drop** guarantees a box on the next qualifying shoo. Use **Empty magazine** before collecting it to watch the magazine fill.

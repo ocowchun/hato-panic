@@ -4,6 +4,8 @@ import { rect } from "./art/pixels.js";
 import { levels } from "./levels.js";
 import { advanceRound, roundDuration } from "./rules/round.ts";
 import { keyboardAim, resolveShot } from "./rules/shots.ts";
+import { ammoCapacity, collectBox, dropBox, stepClockwork } from "./rules/clockwork.ts";
+import { setupDebug } from "./debug.js";
 
 const canvas = document.querySelector("#garden");
 const ctx = canvas.getContext("2d");
@@ -29,7 +31,7 @@ const ammoCount = document.querySelector("#ammo-count");
 const reloadStatus = document.querySelector("#reload-status");
 const dragPellet = document.querySelector("#drag-pellet");
 
-const ammoCapacity = 3;
+const clockworkBox = document.querySelector("#clockwork-box");
 const hitReactions = ["double-take", "dizzy", "pout"];
 const hitReactionRoll = new Uint32Array(1);
 const damageList = new Intl.ListFormat("en");
@@ -113,7 +115,10 @@ function showAmmo() {
 }
 
 function showReloadHint() {
-  const hint = round.ammo === 0 ? "Out of ammo. Drag to reload." : "Drag to reload";
+  let hint = "Drag to reload";
+  if (round.boxExpires) hint = "Auto-fill! Tap box or press E";
+  else if (round.refillsLeft) hint = `Auto-fill · ${round.refillsLeft}s`;
+  else if (round.ammo === 0) hint = "Out of ammo. Drag to reload.";
   if (reloadStatus.textContent !== hint) reloadStatus.textContent = hint;
 }
 
@@ -149,6 +154,7 @@ function movePellet(event) {
 
 function finish() {
   round.playing = false;
+  clockworkBox.hidden = true;
   clearReload();
   reloadStatus.textContent = "Round over";
   canvas.classList.remove("playing");
@@ -182,6 +188,12 @@ function frame(now) {
   const frameSeconds = (now - round.lastFrame) / 1000;
   round.lastFrame = now;
   const done = advanceRound(round, frameSeconds, playfield.width, playRoundCue);
+  if (stepClockwork(round)) {
+    clockworkBox.hidden = !round.boxExpires;
+    if (round.ammo === ammoCapacity && (keyboardPellet || reloadPointer !== null)) clearReload();
+    showAmmo();
+    showReloadHint();
+  }
   draw();
   showScores();
   if (done) finish();
@@ -190,9 +202,11 @@ function frame(now) {
 
 function resetRound(playing) {
   cancelAnimationFrame(animation);
+  clockworkBox.hidden = true;
   round = {
     level: levels[levelIndex],
     elapsed: 0, next: 0, shooed: 0, birds: [], mess: [], shots: [], broken: new Set(), ammo: ammoCapacity,
+    boxExpires: 0, refillEnds: 0, refillsLeft: 0,
     playing, lastFrame: performance.now(),
   };
   clearReload();
@@ -248,9 +262,37 @@ function fire(x, y) {
     crypto.getRandomValues(hitReactionRoll);
     const index = Math.floor(hitReactionRoll[0] / 2 ** 32 * hitReactions.length);
     result.bird.hitReaction = hitReactions[index];
+    if (dropBox(round, forceDrop?.checked ? 0 : Math.random())) {
+      if (forceDrop) forceDrop.checked = false;
+      const xPercent = result.bird.x / playfield.width * 100;
+      const yPercent = (result.bird.y - 12) / playfield.height * 100;
+      clockworkBox.style.left = `clamp(24px, ${xPercent}%, calc(100% - 24px))`;
+      clockworkBox.style.top = `clamp(24px, ${yPercent}%, calc(100% - 24px))`;
+      clockworkBox.hidden = false;
+      showReloadHint();
+    }
     showScores();
   }
 }
+
+function collectClockwork() {
+  if (!round.playing || !collectBox(round)) return;
+  clearReload();
+  clockworkBox.hidden = true;
+  showReloadHint();
+  canvas.focus({ preventScroll: true });
+  tone(420, 760, .12, .045);
+}
+
+clockworkBox.addEventListener("pointerdown", event => {
+  if (event.isPrimary && event.button === 0) {
+    event.preventDefault();
+    collectClockwork();
+  }
+});
+clockworkBox.addEventListener("click", event => {
+  if (event.detail === 0) collectClockwork();
+});
 
 canvas.addEventListener("pointerdown", event => {
   if (!round?.playing || !event.isPrimary || event.button !== 0) return;
@@ -316,13 +358,19 @@ reloadSlot.addEventListener("blur", () => {
 });
 
 document.addEventListener("keydown", event => {
+  if (event.code === "KeyE" && round?.playing && round.boxExpires && !event.repeat
+    && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    collectClockwork();
+    return;
+  }
   if (event.key === "Escape" && (keyboardPellet || reloadPointer !== null)) {
     const returnFocus = keyboardPellet;
     clearReload();
     if (returnFocus) ammoBox.focus();
     showReloadHint();
   }
-  if (!round?.playing || event.code !== "Space" || event.target.closest("button")) return;
+  if (!round?.playing || event.code !== "Space" || event.target.closest("button, input, select")) return;
   event.preventDefault();
   if (event.repeat) return;
   const aim = keyboardAim(round, playfield);
@@ -332,4 +380,14 @@ document.addEventListener("keydown", event => {
 start.addEventListener("click", begin);
 retry.addEventListener("click", begin);
 nextLevel.addEventListener("click", () => openLevel((levelIndex + 1) % levels.length, true));
+const forceDrop = setupDebug(levels, index => {
+  openLevel(index);
+  begin();
+}, () => {
+  if (!round.playing) return;
+  round.ammo = 0;
+  clearReload();
+  showReloadHint();
+  canvas.focus();
+});
 openLevel(0);
