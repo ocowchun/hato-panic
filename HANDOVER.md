@@ -2,7 +2,7 @@
 
 ## Start here
 
-Install the development tools and start the local server, then open the URL Vite prints and select **Start afternoon**.
+Use an up-to-date Node.js 22 release to match the [GitHub Pages workflow](.github/workflows/pages.yml). Install the development tools and start the local server, then open the URL Vite prints and select **Start afternoon**.
 
 ```sh
 npm ci

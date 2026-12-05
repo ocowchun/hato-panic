@@ -24,13 +24,13 @@ Make the tooling change on its own. Keep the existing game code in JavaScript, u
 
 **Done when** the game plays the same on the dev server and from a served `dist/` build, including the reload controls and level progression. Update the handover to use `npm run dev` for local development. Verify the built site under the intended GitHub Pages base path before switching Pages to publish the build artifact. [Vite GitHub Pages deployment](https://vite.dev/guide/static-deploy.html#github-pages)
 
-**Verified locally** · Type checking and the production build passed. Playwright verified shooting, drag-to-reload, the postcard, and the move to Shopping Street on the dev server and on the built site served under `/hato-panic/`. GitHub Pages still needs to be switched to publish the build artifact when deploying this change.
+**Verified** · Type checking and the production build passed. Playwright verified shooting, drag-to-reload, the postcard, and the move to Shopping Street on the dev server and on the built site. The [live GitHub Pages site](https://ocowchun.github.io/hato-panic/) serves the Vite build under `/hato-panic/` and passed the same checks.
 
 ## 1. Extract and test shot resolution
 
 Write the shot module in TypeScript. Have it accept the round, the aim point in logical canvas coordinates, plain collision data, and controlled random inputs. It owns the full gameplay result of a shot, including ammo, prop damage, reactions, and scoring. Return a tagged outcome such as a miss, near miss, dodge, shoo, or prop break so the browser can update the HUD and play the appropriate effects. Keep the module independent of the DOM, canvas, Web Audio, and animation frames. Preserve the current aim geometry, ordering for overlapping birds, and prop precedence.
 
-Use controlled random values in tests. A dodge roll just below `0.08` can dodge when eligible. A roll of `0.08` follows the ordinary hit path. A successful dodge spends a pellet, leaves the shoo count alone, and can occur once per bird per round. Give cosmetic face selection its own random source so changing the number of facial expressions leaves gameplay odds independent. The built-in Node test runner can run these cases with `node --test`. [Node test runner](https://nodejs.org/api/test.html)
+Use controlled random values in tests. A dodge roll just below `0.08` can dodge when eligible. A roll of `0.08` follows the ordinary hit path. A successful dodge spends a pellet, leaves the shoo count alone, and can occur once per bird per round. Give cosmetic face selection its own random source so changing the number of facial expressions leaves gameplay odds independent. Run `npm test` on Node.js 22 to invoke the built-in test runner with TypeScript support. [Node test runner](https://nodejs.org/api/test.html)
 
 **Done when** the checked-in tests cover these cases:
 
@@ -39,7 +39,7 @@ Use controlled random values in tests. A dodge roll just below `0.08` can dodge 
 - A wide miss leaves the bird alone. A near miss makes an eligible bird sidestep without increasing `shooed` or restarting its warning. A close hit shoos exactly once.
 - An eligible bird dodges once, can be shooed by a second close shot, and keeps its warning clock during the dodge. An ineligible bird follows the usual hit path even with a low roll.
 
-**Verified locally** · [The shot rules](../src/rules/shots.ts) now run outside the browser, and `npm test` runs eight regression cases. Playwright verified a dodge and follow-up hit, drag-to-reload, and level progression on the dev server and the built site under `/hato-panic/`.
+**Verified** · [The shot rules](../src/rules/shots.ts) run outside the browser, and `npm test` runs eight regression cases. Playwright verified a dodge and follow-up hit, drag-to-reload, and level progression on the dev server and in the production build, including the [live GitHub Pages site](https://ocowchun.github.io/hato-panic/).
 
 ## 2. Add a small, repeatable browser suite
 
