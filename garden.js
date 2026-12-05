@@ -279,7 +279,9 @@ const art = (() => {
     const air = state === "flying" || state === "arriving";
     const wingUp = air && Math.floor(age * 15) % 2 === 0;
     const running = state === "startled" && bird.runOff && age > .18;
-    const glance = swagger?.age >= .30;
+    const dodging = swagger?.dodge && swagger.age < .16;
+    const grin = swagger?.dodge && !dodging;
+    const glance = grin || swagger?.age >= .30;
     const strideRate = state === "dashing" || running ? 21 : swagger ? 12 : 9;
     const step = Math.floor((swagger?.age ?? age) * strideRate) % 2;
     const feathers = kind === "dash" ? "#ba9b7b" : kind === "caller" ? "#a9a2b9" : "#91969f";
@@ -291,8 +293,9 @@ const art = (() => {
       rect(ctx, "#ebd9ab", -27, -12, 12, 2);
       rect(ctx, "#ebd9ab", -31, -7, 10, 1);
     }
+    if (!air) rect(ctx, "#514e3b54", -11, 1, 24, 2);
+    if (dodging) ctx.translate(0, -Math.round(5 * Math.sin(Math.PI * swagger.age / .16)));
     if (!air) {
-      rect(ctx, "#514e3b54", -11, 1, 24, 2);
       rect(ctx, "#ad715e", -5 + step * 2, -2, 2, 4);
       rect(ctx, "#ad715e", 4 - step * 2, -2, 2, 4);
       if (running) {
@@ -326,7 +329,15 @@ const art = (() => {
       rect(ctx, "#efd199", glance ? 7 : 10, headY + 3, glance ? 4 : 2, 2);
       rect(ctx, "#282933", glance ? 7 : 11, headY + 3, 1, 1);
       if (glance) rect(ctx, "#404459", 7, headY + 1, 4, 1);
-      rect(ctx, "#c48a67", 13, headY + 5, 3, 2);
+      if (grin) {
+        rect(ctx, "#d69a71", 7, headY + 6, 10, 4);
+        rect(ctx, "#584039", 7, headY + 6, 1, 2);
+        rect(ctx, "#584039", 8, headY + 8, 7, 1);
+        rect(ctx, "#584039", 15, headY + 6, 2, 2);
+        rect(ctx, "#fff0ba", 10, headY + 7, 4, 1);
+      } else {
+        rect(ctx, "#c48a67", 13, headY + 5, 3, 2);
+      }
     }
     if (state === "calling") {
       rect(ctx, "#ffe6b7", 18, -24, 3, 2);

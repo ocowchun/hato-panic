@@ -25,10 +25,12 @@ const dragPellet = document.querySelector("#drag-pellet");
 
 const duration = 45;
 const ammoCapacity = 3;
+const dodgeChance = .08;
 const hitReactions = ["double-take", "dizzy", "pout"];
 const damageList = new Intl.ListFormat("en");
 const targetPriority = ["warning", "calling", "walking", "crouching", "dashing", "hopping", "perching", "arriving", "satisfied"];
 const swaggerStates = ["walking", "perching", "warning", "calling", "crouching", "satisfied"];
+const dodgeStates = ["walking", "warning", "calling"];
 let levelIndex = 0;
 let round;
 let animation;
@@ -165,13 +167,14 @@ function updateBird(bird, dt) {
       break;
   }
   if (bird.swagger) {
-    const { age, direction } = bird.swagger;
+    const { age, direction, dodge } = bird.swagger;
     if (!swaggerStates.includes(bird.state) || age + dt >= .52) {
       bird.swagger = null;
     } else {
       bird.swagger.age += dt;
-      const stride = Math.max(0, Math.min(dt, .30 - age));
-      bird.x = Math.max(18, Math.min(canvas.width - 18, bird.x + direction * 52 * stride));
+      const stride = Math.max(0, Math.min(dt, (dodge ? .16 : .30) - age));
+      const speed = dodge ? 136 : 52;
+      bird.x = Math.max(18, Math.min(canvas.width - 18, bird.x + direction * speed * stride));
       if (bird.state === "perching") bird.perchX = bird.x;
     }
   }
@@ -361,7 +364,8 @@ function fire(x, y) {
   const decoration = art.decorationAt(round.level.location, x, y, round.broken);
   const candidates = decoration ? [] : round.birds.filter(bird => targetable(bird) && clearAim(bird));
   const target = candidates.filter(bird => shotDistance(bird, x, y) === 0).sort((a, b) => b.y - a.y)[0];
-  round.shots.push({ x, y, age: 0, hit: Boolean(target || decoration) });
+  const dodged = target && !target.hasDodged && dodgeStates.includes(target.state) && Math.random() < dodgeChance;
+  round.shots.push({ x, y, age: 0, hit: Boolean(decoration || (target && !dodged)) });
   if (decoration) {
     round.broken.add(decoration);
     tone(1050, 720, .12, .055, 0, "sine");
@@ -385,7 +389,13 @@ function fire(x, y) {
     if (nearest) nearest.swagger = { age: 0, direction: x > nearest.x ? -1 : 1 };
     return;
   }
-  target.face = x > target.x ? -1 : 1;
+  const away = x > target.x ? -1 : 1;
+  if (dodged) {
+    target.hasDodged = true;
+    target.swagger = { age: 0, direction: away, dodge: true };
+    return;
+  }
+  target.face = away;
   target.runOff = swaggerStates.includes(target.state) || target.state === "dashing";
   target.swagger = null;
   target.hitReaction = hitReactions[Math.floor(Math.random() * hitReactions.length)];
