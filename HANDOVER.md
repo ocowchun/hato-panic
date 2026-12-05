@@ -109,3 +109,7 @@ The build uses relative asset paths so it can run at the site root or under `/ha
 A successful shoo has a 15% chance to drop a clockwork ammo box when no box or refill is active. Tap or click the box, or press **E**, within three seconds. Collection loads one pellet immediately and another each second for five seconds, up to three pellets.
 
 Append `?debug=1` to the game URL to show the debug controls beneath the reload tray. Select a level and choose **Start selected level** to begin a fresh round. **Force next eligible drop** guarantees a box on the next qualifying shoo. Use **Empty magazine** before collecting it to watch the magazine fill.
+
+## Postcard and personal best
+
+The postcard shows the round totals, names damaged props, and adds a joke based on the result. Each location saves its best in the current browser. Clean rounds rank first, then more pigeons shooed, fewer broken props, and fewer splats. Debug rounds get a postcard and leave records untouched. If browser storage is unavailable, records last until the page reloads.

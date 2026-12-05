@@ -83,6 +83,8 @@ canvas.playing { cursor: crosshair; touch-action: none; }
 .card h2 { margin: 0; font-size: clamp(21px, 4vw, 34px); line-height: 1.02; letter-spacing: -.04em; }
 .card p:not(.eyebrow) { font-size: clamp(13px, 2vw, 16px); margin: 9px 0 15px; }
 .card #damage { color: var(--red); margin-top: -9px; }
+.card #personal-best { font-family: var(--mono); font-weight: bold; margin-block: 9px 4px; }
+.card #postcard-note { font-style: italic; margin-block: 4px 12px; }
 .action { color: #fff4df; background: #913d2c; border: 1px solid #703121; padding: 10px 13px; }
 .action:hover { background: #743222; }
 .action.secondary { color: #703121; background: transparent; }
@@ -168,10 +170,14 @@ footer {
   .card { width: min(100%, 276px); }
   #intro { padding-block: 6px; }
   #intro .card p:not(.eyebrow) { margin-block: 7px 11px; }
-  .ending { padding-block-start: 6px; }
-  .ending .card { padding-block: 8px; }
-  .ending .card p:not(.eyebrow) { margin-block: 5px 8px; }
-  .ending .card #damage { margin-top: -4px; }
+  .ending { padding-block-start: 4px; }
+  .ending .card { padding-block: 4px; }
+  .ending .card h2 { font-size: clamp(18px, 4vw, 21px); }
+  .ending .card .eyebrow { margin-bottom: 3px; }
+  .ending .card p:not(.eyebrow),
+  .ending .card #damage, .ending .card #personal-best, .ending .card #postcard-note {
+    margin-block: 2px 3px;
+  }
   .ending .action { padding: 8px 10px; font-size: 12px; }
   .reload-control { padding-inline: 6px; font-size: 11px; }
 }

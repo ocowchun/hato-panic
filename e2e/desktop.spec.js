@@ -185,3 +185,23 @@ test("debug controls start a level and force a clockwork box for keyboard collec
   await expect(page.locator("#ammo-count")).toHaveText("3/3");
   await expect(page.locator("#reload-status")).toHaveText("Drag to reload");
 });
+
+test("the postcard remembers a better round across reloads and labels debug rounds", async ({ page }) => {
+  await page.clock.runFor(3350);
+  await page.keyboard.press("Space");
+  await finishRound(page);
+  await expect(page.locator("#personal-best")).toHaveText("New best · 1 shooed · Messy");
+  await expect(page.locator("#postcard-note")).toHaveText("The pigeons insist it’s modern art.");
+
+  await page.reload();
+  await page.getByRole("button", { name: "Start afternoon" }).click();
+  await shoot(page, 129, 256);
+  await finishRound(page);
+  await expect(page.locator("#personal-best")).toHaveText("Personal best · 1 shooed · Messy");
+  await expect(page.locator("#postcard-note")).toHaveText("The teapot requests a transfer.");
+
+  await page.goto("/?debug=1");
+  await page.getByRole("button", { name: "Start afternoon" }).click();
+  await finishRound(page);
+  await expect(page.locator("#personal-best")).toHaveText("Debug round");
+});

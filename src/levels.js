@@ -3,6 +3,7 @@ import { locations } from "./art/locations.js";
 
 export const levels = [
   {
+    id: "veranda",
     name: "Veranda",
     title: "Tea on the veranda",
     instructions: "Shoo the pigeons before they splat. Keep the teapot and bonsai intact.",
@@ -20,6 +21,7 @@ export const levels = [
     ],
   },
   {
+    id: "shopping-street",
     name: "Shopping Street",
     title: "Shopping Street",
     instructions: "A crouch means a dash is coming. Watch the shop props and bottles.",
@@ -36,6 +38,7 @@ export const levels = [
     ],
   },
   {
+    id: "hilltop-shrine",
     name: "Hilltop Shrine",
     title: "Hilltop Shrine",
     instructions: "Shoo the caller before its coo brings on its partner’s tail lift. Protect both lanterns.",
