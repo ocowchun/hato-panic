@@ -43,12 +43,17 @@ test("the reload tray and full Shopping Street damage postcard fit at 320 px", a
   await expect(page.locator("#damage")).toHaveText("3 beer bottles, Ceramic tanuki, and Glazed planter");
   await expect(page.locator("#personal-best")).toHaveText("New best · 0 shooed · Messy");
   await expect(page.locator("#postcard-note")).toHaveText("The pigeons heard last call.");
-  const card = await page.locator("#ending .card").boundingBox();
-  const canvas = await page.locator("#garden").boundingBox();
-  expect(card.x).toBeGreaterThanOrEqual(canvas.x);
-  expect(card.x + card.width).toBeLessThanOrEqual(canvas.x + canvas.width);
-  expect(card.y).toBeGreaterThanOrEqual(canvas.y);
-  expect(card.y + card.height).toBeLessThanOrEqual(canvas.y + canvas.height);
+  await expect(page.getByRole("heading", { name: "Last call comes early" })).toBeVisible();
+  await expect(page.locator("#garden")).toBeHidden();
+  const portrait = await page.locator("#postcard-pigeon").boundingBox();
+  const headline = await page.locator("#verdict").boundingBox();
+  const retry = await page.getByRole("button", { name: "Retry" }).boundingBox();
+  const next = await page.getByRole("button", { name: "Next level" }).boundingBox();
+  const finishedTray = await page.locator(".reload-tray").boundingBox();
+  expect(portrait.width).toBeGreaterThan(220);
+  expect(portrait.y).toBeLessThan(headline.y);
+  expect(retry.y + retry.height).toBeLessThanOrEqual(finishedTray.y);
+  expect(next.y + next.height).toBeLessThanOrEqual(height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 });
 

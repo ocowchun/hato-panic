@@ -36,26 +36,36 @@
             <button id="start" class="action" type="button">Start afternoon</button>
           </div>
         </div>
-        <div id="ending" class="overlay ending" hidden>
-          <div class="card">
-            <div class="postcard-heading">
-              <div>
-                <p id="postcard-level" class="eyebrow"></p>
-                <h2 id="verdict"></h2>
-              </div>
-              <canvas id="postcard-pigeon" width="76" height="35" aria-hidden="true"></canvas>
-            </div>
-            <p id="summary" class="visually-hidden"></p>
-            <p class="postcard-tally" aria-hidden="true"><strong>0</strong> shooed · <strong>0</strong> splats · <strong>0</strong> broken</p>
-            <p id="damage" hidden></p>
-            <p id="personal-best"></p>
-            <p id="postcard-note"></p>
-            <div class="postcard-actions">
-              <button id="retry" class="action secondary" type="button">Retry</button>
-              <button id="next-level" class="action" type="button">Next level</button>
+        <section id="ending" class="pigeon-press" aria-label="Round results" hidden>
+          <header class="press-masthead">
+            <span>The Pigeon Press</span>
+            <p id="postcard-level"></p>
+          </header>
+          <div class="press-story">
+            <figure class="press-portrait">
+              <canvas id="postcard-pigeon" width="112" height="80" aria-hidden="true"></canvas>
+              <figcaption id="portrait-label"></figcaption>
+            </figure>
+            <div class="press-copy">
+              <h2 id="verdict"></h2>
+              <p id="postcard-note"></p>
+              <p id="damage" hidden></p>
             </div>
           </div>
-        </div>
+          <p id="summary" class="visually-hidden"></p>
+          <div class="postcard-tally" aria-hidden="true">
+            <div><strong>0</strong><span>Shooed</span></div>
+            <div><strong>0</strong><span>Splats</span></div>
+            <div><strong>0</strong><span>Broken</span></div>
+          </div>
+          <div class="press-footer">
+            <p id="personal-best"></p>
+            <div class="postcard-actions">
+              <button id="retry" class="action" type="button">Retry</button>
+              <button id="next-level" class="action secondary" type="button">Next level</button>
+            </div>
+          </div>
+        </section>
       </div>
       <div class="reload-tray">
         <button id="ammo-box" class="reload-control" type="button" aria-label="Ammo box, pick up a pellet" aria-disabled="true">

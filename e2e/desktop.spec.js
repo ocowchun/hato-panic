@@ -217,6 +217,10 @@ test("the scorekeeper reveals the result and allows an immediate retry", async (
   await expect(shownShooed).toHaveText("0");
   await expect(page.locator("#summary")).toContainText("1 shooed");
   const pigeon = page.locator("#postcard-pigeon");
+  const portrait = await pigeon.boundingBox();
+  const headline = await page.locator("#verdict").boundingBox();
+  expect(portrait.width).toBeGreaterThan(300);
+  expect(portrait.x).toBeGreaterThan(headline.x);
   await page.clock.runFor(600);
   const firstPose = await pigeon.evaluate(canvas => canvas.toDataURL());
   await page.clock.runFor(500);

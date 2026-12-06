@@ -57,3 +57,13 @@ export function postcardNote(score: Score, firstBreak?: string) {
   if (score.splats === 1) return "One pigeon left a forwarding address.";
   return "The pigeons insist it’s modern art.";
 }
+
+export function postcardHeadline(score: Score, newBest: boolean, firstBreak?: string) {
+  if (firstBreak === "Teapot") return "Teapot resigns";
+  if (firstBreak === "Beer bottle") return "Last call comes early";
+  if (firstBreak) return "Pigeon denies everything";
+  if (newBest) return "Local bird in shambles";
+  if (isClean(score)) return "Pigeons demand recount";
+  if (score.shooed === 0) return "Pigeons claim the garden";
+  return "Pigeons call it modern art";
+}

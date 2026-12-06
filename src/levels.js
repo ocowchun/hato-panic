@@ -8,8 +8,6 @@ export const levels = [
     title: "Tea on the veranda",
     instructions: "Shoo the pigeons before they splat. Keep the teapot and bonsai intact.",
     location: art.veranda,
-    verdicts: ["A spotless afternoon.", "Presentable from the veranda.", "The tea was lovely."],
-    damagedVerdict: "The garden needs mending.",
     arrivals: [
       [0.5, 109, 266, -1, 3.8], [3.1, 240, 190, 1, 3],
       [7.4, 347, 235, 1, 3.6], [8.9, 172, 218, -1, 3],
@@ -26,7 +24,6 @@ export const levels = [
     title: "Shopping Street",
     instructions: "A crouch means a dash is coming. Watch the shop props and bottles.",
     location: locations.market,
-    verdicts: ["A spotless street.", "The shops can stay open.", "Time to sweep the street."],
     arrivals: [
       [0.5, 186, 222, -1, 2.6, "dash"], [4.7, 367, 189, 1, 3.1],
       [7.5, 294, 222, 1, 2.8, "dash"], [9.1, 122, 246, -1, 3.4],
@@ -43,7 +40,6 @@ export const levels = [
     title: "Hilltop Shrine",
     instructions: "Shoo the caller before its coo brings on its partner’s tail lift. Protect both lanterns.",
     location: locations.shrine,
-    verdicts: ["A spotless shrine.", "A quiet evening returns.", "Time to sweep the steps."],
     arrivals: [
       [0.5, 181, 192, -1, 2.1, "caller", 1], [1.25, 321, 220, 1, 4, "ordinary", 1],
       [7.5, 131, 227, -1, 3.4], [9, 350, 247, 1, 3.4],

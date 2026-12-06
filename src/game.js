@@ -1,4 +1,4 @@
-import { isClean, personalBest, postcardNote } from "./postcard.ts";
+import { isClean, personalBest, postcardHeadline, postcardNote } from "./postcard.ts";
 import { playPostcard } from "./postcard-reveal.js";
 import { art } from "./art/garden.js";
 import { drawPigeon } from "./art/pigeon.js";
@@ -14,6 +14,7 @@ const ctx = canvas.getContext("2d");
 const playfield = { width: canvas.width, height: canvas.height };
 const intro = document.querySelector("#intro");
 const ending = document.querySelector("#ending");
+const screen = ending.parentElement;
 const introLevel = document.querySelector("#intro-level");
 const introTitle = document.querySelector("#intro-title");
 const introInstructions = document.querySelector("#intro-instructions");
@@ -163,8 +164,6 @@ function finish() {
   canvas.classList.remove("playing");
   canvas.tabIndex = -1;
   const mess = round.mess.length;
-  document.querySelector("#verdict").textContent = round.broken.size ? (round.level.damagedVerdict ?? "Repairs needed.")
-    : round.level.verdicts[mess === 0 ? 0 : mess <= 4 ? 1 : 2];
   document.querySelector("#summary").textContent =
     `${round.shooed} shooed · ${mess} ${mess === 1 ? "splat" : "splats"} · ${round.broken.size} broken`;
   const damage = document.querySelector("#damage");
@@ -174,7 +173,8 @@ function finish() {
   damage.textContent = damageList.format([...damageCounts].map(([name, count]) =>
     count === 1 ? name : `${count} ${name.toLowerCase()}s`));
   const score = { shooed: round.shooed, splats: mess, broken: round.broken.size };
-  document.querySelector("#postcard-note").textContent = postcardNote(score, damageCounts.keys().next().value);
+  const firstBreak = damageCounts.keys().next().value;
+  document.querySelector("#postcard-note").textContent = postcardNote(score, firstBreak);
   const bestLine = document.querySelector("#personal-best");
   let newBest = false;
   if (forceDrop) {
@@ -185,11 +185,13 @@ function finish() {
     const label = improved ? "New best" : "Personal best";
     bestLine.textContent = `${label} · ${best.shooed} shooed · ${isClean(best) ? "Clean" : "Messy"}`;
   }
-  postcardLevel.textContent = `Postcard · ${round.level.name}`;
+  document.querySelector("#verdict").textContent = postcardHeadline(score, newBest, firstBreak);
+  postcardLevel.textContent = `${round.level.name} edition`;
   nextLevel.textContent = levelIndex === levels.length - 1 ? "Back to Veranda" : "Next level";
   ending.hidden = false;
+  screen.classList.add("showing-results");
   stopPostcard = playPostcard(ending, score, newBest);
-  retry.focus();
+  retry.focus({ preventScroll: true });
 }
 
 function playRoundCue(cue) {
@@ -229,6 +231,7 @@ function resetRound(playing) {
   clearReload();
   showReloadHint();
   ending.hidden = true;
+  screen.classList.remove("showing-results");
   showScores();
   draw();
 }
