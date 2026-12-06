@@ -38,9 +38,15 @@
         </div>
         <div id="ending" class="overlay ending" hidden>
           <div class="card">
-            <p id="postcard-level" class="eyebrow"></p>
-            <h2 id="verdict"></h2>
-            <p id="summary"></p>
+            <div class="postcard-heading">
+              <div>
+                <p id="postcard-level" class="eyebrow"></p>
+                <h2 id="verdict"></h2>
+              </div>
+              <canvas id="postcard-pigeon" width="76" height="35" aria-hidden="true"></canvas>
+            </div>
+            <p id="summary" class="visually-hidden"></p>
+            <p class="postcard-tally" aria-hidden="true"><strong>0</strong> shooed · <strong>0</strong> splats · <strong>0</strong> broken</p>
             <p id="damage" hidden></p>
             <p id="personal-best"></p>
             <p id="postcard-note"></p>

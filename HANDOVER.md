@@ -113,3 +113,5 @@ Append `?debug=1` to the game URL to show the debug controls beneath the reload 
 ## Postcard and personal best
 
 The postcard shows the round totals, names damaged props, and adds a joke based on the result. Each location saves its best in the current browser. Clean rounds rank first, then more pigeons shooed, fewer broken props, and fewer splats. Debug rounds get a postcard and leave records untouched. If browser storage is unavailable, records last until the page reloads.
+
+The postcard counts up the round totals over a roughly two-second reveal. The pigeon reacts to a clean round, damaged props, a new personal best, or a messy round. Retry and Next level are available as soon as the postcard opens. Reduced motion shows the final totals and pose immediately.

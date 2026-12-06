@@ -205,3 +205,31 @@ test("the postcard remembers a better round across reloads and labels debug roun
   await finishRound(page);
   await expect(page.locator("#personal-best")).toHaveText("Debug round");
 });
+
+test("the scorekeeper reveals the result and allows an immediate retry", async ({ page }) => {
+  await page.clock.runFor(3350);
+  await page.keyboard.press("Space");
+  await page.clock.runFor(41_750);
+  const retry = page.getByRole("button", { name: "Retry" });
+  await expect(retry).toBeVisible();
+
+  const shownShooed = page.locator(".postcard-tally strong").first();
+  await expect(shownShooed).toHaveText("0");
+  await expect(page.locator("#summary")).toContainText("1 shooed");
+  const pigeon = page.locator("#postcard-pigeon");
+  await page.clock.runFor(600);
+  const firstPose = await pigeon.evaluate(canvas => canvas.toDataURL());
+  await page.clock.runFor(500);
+  expect(await pigeon.evaluate(canvas => canvas.toDataURL())).not.toEqual(firstPose);
+  await expect(shownShooed).toHaveText("1");
+  await retry.click();
+  await expect(retry).toBeHidden();
+  await expect(page.locator("#time")).toHaveText("0:45");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.runFor(3350);
+  await page.keyboard.press("Space");
+  await page.clock.runFor(41_750);
+  await expect(retry).toBeVisible();
+  await expect(shownShooed).toHaveText("1");
+});

@@ -1,4 +1,5 @@
 import { isClean, personalBest, postcardNote } from "./postcard.ts";
+import { playPostcard } from "./postcard-reveal.js";
 import { art } from "./art/garden.js";
 import { drawPigeon } from "./art/pigeon.js";
 import { rect } from "./art/pixels.js";
@@ -39,6 +40,7 @@ const damageList = new Intl.ListFormat("en");
 let levelIndex = 0;
 let round;
 let animation;
+let stopPostcard = () => {};
 let audio;
 let soundOn = false;
 let reloadPointer = null;
@@ -174,16 +176,19 @@ function finish() {
   const score = { shooed: round.shooed, splats: mess, broken: round.broken.size };
   document.querySelector("#postcard-note").textContent = postcardNote(score, damageCounts.keys().next().value);
   const bestLine = document.querySelector("#personal-best");
+  let newBest = false;
   if (forceDrop) {
     bestLine.textContent = "Debug round";
   } else {
     const { best, improved } = personalBest(round.level.id, score);
+    newBest = improved;
     const label = improved ? "New best" : "Personal best";
     bestLine.textContent = `${label} · ${best.shooed} shooed · ${isClean(best) ? "Clean" : "Messy"}`;
   }
   postcardLevel.textContent = `Postcard · ${round.level.name}`;
   nextLevel.textContent = levelIndex === levels.length - 1 ? "Back to Veranda" : "Next level";
   ending.hidden = false;
+  stopPostcard = playPostcard(ending, score, newBest);
   retry.focus();
 }
 
@@ -213,6 +218,7 @@ function frame(now) {
 
 function resetRound(playing) {
   cancelAnimationFrame(animation);
+  stopPostcard();
   clockworkBox.hidden = true;
   round = {
     level: levels[levelIndex],
