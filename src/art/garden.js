@@ -18,19 +18,20 @@ export const art = (() => {
     }
   }
 
-  function cloud(x, y, width) {
-    rect(scene, "#f9d9a5", x, y, width, 3);
-    rect(scene, "#f9d9a5", x + 8, y - 3, width - 15, 3);
-    rect(scene, "#f2bb8e", x + 13, y + 3, width - 15, 2);
+  function cloud(ctx, x, y, width, crest) {
+    rect(ctx, "#f9d9a5", x, y, width, 2);
+    rect(ctx, "#f9d9a5", x + 8, y - 2, width - 20, 2);
+    rect(ctx, "#f9d9a5", x + crest, y - 4, 13, 2);
+    rect(ctx, "#efbe93", x + 12, y + 2, width - 16, 1);
   }
 
   rect(scene, "#efc297", 0, 0, 480, 104);
   rect(scene, "#f4cba1", 0, 29, 480, 37);
   rect(scene, "#f8d0a2", 0, 66, 480, 30);
-  cloud(174, 35, 71);
-  cloud(338, 51, 107);
-  cloud(44, 64, 83);
   shape(scene, "#a29a76", [[0, 91], [46, 76], [63, 78], [89, 66], [113, 73], [154, 63], [185, 82], [225, 91], [480, 80], [480, 109], [0, 109]]);
+  // Two muted lee slopes give the distant peaks depth at the native resolution.
+  shape(scene, "#969472", [[89, 67], [99, 70], [105, 74], [111, 76], [102, 75], [102, 77], [96, 74], [92, 73]]);
+  shape(scene, "#969472", [[154, 64], [161, 68], [164, 71], [174, 76], [182, 81], [167, 78], [167, 76], [160, 74], [160, 72], [156, 70]]);
   shape(scene, "#758063", [[0, 93], [60, 88], [91, 91], [120, 83], [164, 87], [201, 96], [270, 86], [344, 93], [413, 79], [480, 87], [480, 110], [0, 110]]);
 
   // The fence cap is the pigeons' first perch.
@@ -214,7 +215,10 @@ export const art = (() => {
     }
   }
 
-  function verandaShadows(ctx, _elapsed, progress) {
+  function animateVeranda(ctx, _elapsed, progress) {
+    cloud(ctx, 174 + Math.round(4 * progress), 35, 71, 34);
+    cloud(ctx, 44 + Math.round(8 * progress), 58, 83, 17);
+
     const travel = Math.max(0, (3 * progress - 1) / 2);
     const ease = travel * travel * (3 - 2 * travel);
     castShadow(ctx, 392, 187, 15, 27 + 43 * ease, Math.round(7 - 2 * ease), "#38453265");
@@ -244,5 +248,5 @@ export const art = (() => {
     rect(ctx, "#fff4dc", x - 9, y + 4, 2, 1);
   }
 
-  return { veranda: { backdrop, decorations, animateBackdrop: verandaShadows }, garden, splat, drawDecorations };
+  return { veranda: { backdrop, decorations, animateBackdrop: animateVeranda }, garden, splat, drawDecorations };
 })();
