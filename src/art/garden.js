@@ -96,10 +96,15 @@ export const art = (() => {
   pot(432, 234, 13, ["#405e44", "#779154", "#d6aa62"]);
   pot(455, 243, 10, ["#4f6546", "#8e9d5b", "#e6ae79"]);
 
+  rect(scene, "#464b34", 391, 185, 16, 2);
+
   // Stepped branches and clustered pixels give the persimmon tree its silhouette.
   shape(scene, "#474332", [[390, 187], [408, 185], [403, 151], [406, 110], [416, 81], [412, 60], [403, 90], [394, 113], [391, 143]]);
   shape(scene, "#776048", [[395, 184], [399, 178], [397, 139], [401, 107], [410, 86], [408, 78], [399, 98], [394, 122]]);
   shape(scene, "#554a35", [[399, 125], [375, 95], [346, 78], [345, 71], [382, 91], [403, 111], [425, 91], [451, 85], [453, 91], [430, 100]]);
+  shape(scene, "#383b30", [[402, 115], [406, 109], [403, 149], [408, 185], [401, 185], [399, 153]]);
+  rect(scene, "#8b7050", 394, 150, 2, 16);
+  rect(scene, "#8b7050", 393, 167, 2, 9);
   const clusters = [[332, 60, 32, 16], [357, 45, 34, 20], [382, 66, 41, 22], [405, 40, 39, 25], [436, 55, 35, 24], [459, 76, 32, 18], [412, 78, 30, 16], [460, 34, 30, 19]];
   for (const [cx, cy, rx, ry] of clusters) {
     for (let y = -ry; y <= ry; y += 3) {
@@ -130,9 +135,19 @@ export const art = (() => {
     rect(scene, "#ba8660", 0, y + 1, 480, 1);
   }
   flecks(290, 0, 268, 480, 31, ["#84583e", "#9f7050", "#a87957"]);
+  // Offset plank ends. A dark lip below the seam gives each board thickness.
+  for (const [x, y] of [[83, 270], [295, 270], [191, 280], [404, 280], [100, 290], [312, 290]]) {
+    rect(scene, "#79553f", x, y + 1, 2, 8);
+    rect(scene, "#ac7b57", x + 2, y + 1, 1, 8);
+  }
+  for (const y of [270, 280, 290]) rect(scene, "#68473644", 18, y + 1, 462, 2);
   rect(scene, "#543e32", 0, 0, 18, 294);
   rect(scene, "#83563e", 4, 0, 8, 286);
   rect(scene, "#ba855d", 13, 0, 2, 283);
+  rect(scene, "#49382f", 15, 0, 3, 292);
+  rect(scene, "#42352c55", 0, 16, 15, 14);
+  rect(scene, "#42352c55", 0, 30, 10, 3);
+  rect(scene, "#48382e", 1, 291, 16, 3);
   shape(scene, "#5b4434", [[0, 0], [480, 0], [480, 7], [170, 8], [120, 13], [0, 24]]);
   shape(scene, "#826046", [[0, 20], [119, 9], [174, 5], [480, 5], [480, 8], [120, 14], [0, 24]]);
   shape(scene, "#d2a474", [[31, 194], [33, 194], [48, 268], [45, 269]]);
@@ -166,11 +181,18 @@ export const art = (() => {
         [315, 211, 25, 11, "#374f39"], [320, 208, 14, 4, "#577742"], [317, 212, 18, 5, "#789458"],
         [305, 220, 37, 11, "#374f39"], [309, 217, 24, 8, "#577742"], [307, 221, 27, 4, "#789458"],
         [309, 228, 6, 3, "#465f3c"], [335, 221, 6, 3, "#789458"],
+        [321, 209, 7, 2, "#98a664"], [317, 213, 5, 2, "#899d60"], [330, 215, 8, 3, "#476347"],
+        [309, 220, 7, 2, "#98a664"], [316, 218, 6, 2, "#899d60"], [312, 225, 9, 2, "#506e47"],
+        [325, 223, 7, 3, "#658552"], [334, 226, 6, 2, "#476347"],
+        [322, 231, 2, 3, "#997952"], [320, 234, 2, 3, "#836841"],
+        [311, 237, 21, 1, "#634c39"], [308, 238, 11, 1, "#daa172"],
+        [310, 241, 24, 1, "#723e32"], [329, 243, 5, 4, "#78402f"],
       ],
       broken: [
         [306, 243, 5, 3, "#c57a53"], [312, 243, 20, 4, "#854331"], [329, 240, 5, 4, "#c57a53"],
         [314, 240, 15, 4, "#5b4837"], [302, 236, 15, 7, "#374f39"], [306, 234, 11, 5, "#789458"],
-        [337, 245, 4, 2, "#c57a53"],
+        [337, 245, 4, 2, "#c57a53"], [307, 235, 5, 2, "#98a664"],
+        [316, 240, 6, 1, "#997952"], [329, 240, 3, 1, "#daa172"],
       ],
     },
   ];
@@ -182,10 +204,27 @@ export const art = (() => {
     }
   }
 
+  // Project a strip one pixel row at a time to keep the moving edges on the art grid.
+  function castShadow(ctx, x, y, baseWidth, reach, drop, color) {
+    ctx.fillStyle = color;
+    for (let row = 0; row < drop; row++) {
+      const left = Math.round(reach * row / drop);
+      const right = Math.round(reach * (row + 1) / drop);
+      ctx.fillRect(x + left, y + row, right - left + baseWidth, 1);
+    }
+  }
+
+  function verandaShadows(ctx, _elapsed, progress) {
+    const travel = Math.max(0, (3 * progress - 1) / 2);
+    const ease = travel * travel * (3 - 2 * travel);
+    castShadow(ctx, 392, 187, 15, 27 + 43 * ease, Math.round(7 - 2 * ease), "#38453265");
+    castShadow(ctx, 3, 294, 15, 32 + 55 * ease, Math.round(5 - ease), "#49392f70");
+  }
+
   function garden(ctx, location, elapsed, progress) {
     ctx.drawImage(location.backdrop, 0, 0);
-    location.animateBackdrop?.(ctx, elapsed);
     const sunset = location.daylight ? 0 : Math.max(0, (progress - 2 / 3) * 3);
+    location.animateBackdrop?.(ctx, elapsed, progress);
     if (sunset) {
       rect(ctx, `rgba(138, 59, 53, ${sunset * .27})`, 0, 0, 480, 300);
       rect(ctx, `rgba(247, 149, 76, ${sunset * .12})`, 0, 0, 480, 97);
@@ -205,5 +244,5 @@ export const art = (() => {
     rect(ctx, "#fff4dc", x - 9, y + 4, 2, 1);
   }
 
-  return { veranda: { backdrop, decorations }, garden, splat, drawDecorations };
+  return { veranda: { backdrop, decorations, animateBackdrop: verandaShadows }, garden, splat, drawDecorations };
 })();
